@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen GCP Leader - DOC.</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+h1 { text-align: center; margin-bottom: 20px; }
+
+#score-container {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+#score-container span.incorrect { color: red; font-weight: bold; }
+#score-container button { padding: 6px 12px; cursor: pointer; border-radius: 5px; border: none; background:#1976d2; color:white; }
+#score-container button:hover { background:#0d47a1; }
+
+#controls {
+    text-align: center;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    padding: 10px;
+    border-radius: 8px;
+    background: #fff;
+}
+#controls button { padding: 10px 15px; margin: 5px; cursor: pointer; border-radius: 5px; border: none; }
+#controls button:hover { opacity: 0.9; }
+
+#quiz { 
+    background: #fff; 
+    padding: 20px; 
+    border-radius: 8px; 
+    margin-bottom: 20px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.option-btn { display: block; width: 100%; margin: 5px 0; background: #eee; border: 1px solid #ccc; text-align: left; }
+.option-btn.correct { background: #c8e6c9; }
+.option-btn.incorrect { background: #ffcdd2; }
+
+.explanation { margin-top: 10px; background: #e3f2fd; padding: 10px; border-radius: 5px; }
+
+#incorrect-questions { 
+    background: #fff; 
+    padding: 15px; 
+    border-radius: 8px; 
+    margin-top: 20px; 
+    display: none; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+<body>
+
+<h1>Examen GCP Leader - D.O.C</h1>
+
+<div id="score-container">
+    <div>
+        Correctas: <span id="correct">0</span> | 
+        Incorrectas: <span id="incorrect" class="incorrect">0</span> | 
+        % Correcto: <span id="percent-correct">0%</span> | 
+        % Incorrecto: <span id="percent-incorrect">0%</span>
+    </div>
+    <button onclick="showIncorrectQuestions()">Ver preguntas incorrectas</button>
+</div>
+
+<div id="controls">
+    <button onclick="prevQuestion()">Anterior</button>
+    <button onclick="nextQuestion()">Siguiente</button>
+    <button onclick="restartQuiz()">Reiniciar</button>
+</div>
+
+<div id="quiz"></div>
+
+<div id="incorrect-questions"></div>
+
+<script>
+// --- Preguntas de ejemplo ---
+const originalQuestions = [
+
+{
+pregunta_en:"1. What is Google Cloud Platform (GCP)?",
+pregunta_es:"1. ¿Qué es Google Cloud Platform (GCP)?",
+pronunciacion:"guugol klaud plat-form?",
+opciones:[
+{en:"A suite of cloud computing services", es:"Un conjunto de servicios de computación en la nube"},
+{en:"A physical server brand", es:"Una marca de servidores físicos"},
+{en:"A network cable provider", es:"Proveedor de cables de red"},
+{en:"An operating system", es:"Un sistema operativo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A suite of cloud computing services<br>
+Un conjunto de servicios de computación en la nube<br><br>
+<b>Explicación:</b><br>
+GCP ofrece computación, almacenamiento, bases de datos, IA y más.<br><br>
+<b>Ejemplo práctico:</b><br>
+Desplegar una aplicación web sin administrar servidores.<br><br>
+<b>Herramienta GCP:</b><br>
+Google Cloud Platform
+`
+},
+
+{
+pregunta_en:"2. What is Compute Engine?",
+pregunta_es:"2. ¿Qué es Compute Engine?",
+pronunciacion:"kom-piut en-yin?",
+opciones:[
+{en:"Virtual machine service", es:"Servicio de máquinas virtuales"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"Database service", es:"Servicio de base de datos"},
+{en:"Monitoring service", es:"Servicio de monitoreo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Virtual machine service<br>
+Servicio de máquinas virtuales<br><br>
+<b>Explicación:</b><br>
+Permite crear y ejecutar máquinas virtuales en la nube.<br><br>
+<b>Ejemplo práctico:</b><br>
+Levantar un servidor web Linux en segundos.<br><br>
+<b>Herramienta GCP:</b><br>
+Compute Engine
+`
+},
+
+{
+pregunta_en:"3. What is Cloud Storage?",
+pregunta_es:"3. ¿Qué es Cloud Storage?",
+pronunciacion:"klaud stor-idch?",
+opciones:[
+{en:"Object storage service", es:"Servicio de almacenamiento de objetos"},
+{en:"Virtual machine service", es:"Servicio de máquinas virtuales"},
+{en:"Network service", es:"Servicio de red"},
+{en:"Database service", es:"Servicio de base de datos"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Object storage service<br>
+Servicio de almacenamiento de objetos<br><br>
+<b>Explicación:</b><br>
+Permite guardar archivos y objetos de manera escalable.<br><br>
+<b>Ejemplo práctico:</b><br>
+Almacenar imágenes o backups de aplicaciones.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Storage
+`
+},
+
+{
+pregunta_en:"4. What is App Engine?",
+pregunta_es:"4. ¿Qué es App Engine?",
+pronunciacion:"ap en-yin?",
+opciones:[
+{en:"Platform-as-a-Service to run applications", es:"Plataforma como servicio para ejecutar aplicaciones"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Monitoring tool", es:"Herramienta de monitoreo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform-as-a-Service to run applications<br>
+Plataforma como servicio para ejecutar aplicaciones<br><br>
+<b>Explicación:</b><br>
+Permite desplegar aplicaciones sin administrar infraestructura.<br><br>
+<b>Ejemplo práctico:</b><br>
+Desplegar una API REST en Python sin manejar servidores.<br><br>
+<b>Herramienta GCP:</b><br>
+App Engine
+`
+},
+
+{
+pregunta_en:"5. What is Kubernetes Engine?",
+pregunta_es:"5. ¿Qué es Kubernetes Engine?",
+pronunciacion:"ku-ber-ne-tis en-yin?",
+opciones:[
+{en:"Managed Kubernetes service for containers", es:"Servicio gestionado de Kubernetes para contenedores"},
+{en:"Database service", es:"Servicio de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"Virtual network", es:"Red virtual"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed Kubernetes service for containers<br>
+Servicio gestionado de Kubernetes para contenedores<br><br>
+<b>Explicación:</b><br>
+Administra despliegue, escalado y operaciones de contenedores.<br><br>
+<b>Ejemplo práctico:</b><br>
+Ejecutar microservicios en contenedores distribuidos.<br><br>
+<b>Herramienta GCP:</b><br>
+GKE
+`
+},
+
+{
+pregunta_en:"6. What is Cloud Functions?",
+pregunta_es:"6. ¿Qué es Cloud Functions?",
+pronunciacion:"klaud fank-shons?",
+opciones:[
+{en:"Serverless function execution", es:"Ejecución de funciones sin servidor"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment", es:"Despliegue de máquinas virtuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Serverless function execution<br>
+Ejecución de funciones sin servidor<br><br>
+<b>Explicación:</b><br>
+Permite ejecutar código en respuesta a eventos sin administrar servidores.<br><br>
+<b>Ejemplo práctico:</b><br>
+Procesar una imagen al subirla a Cloud Storage.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Functions
+`
+},
+
+{
+pregunta_en:"7. What is BigQuery?",
+pregunta_es:"7. ¿Qué es BigQuery?",
+pronunciacion:"big kueri?",
+opciones:[
+{en:"Serverless data warehouse", es:"Almacén de datos sin servidor"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM service", es:"Servicio de VM"},
+{en:"Network monitoring", es:"Monitoreo de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Serverless data warehouse<br>
+Almacén de datos sin servidor<br><br>
+<b>Explicación:</b><br>
+Permite análisis rápido de grandes volúmenes de datos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar millones de registros de clientes.<br><br>
+<b>Herramienta GCP:</b><br>
+BigQuery
+`
+},
+
+{
+pregunta_en:"8. What is Cloud Pub/Sub?",
+pregunta_es:"8. ¿Qué es Cloud Pub/Sub?",
+pronunciacion:"klaud pab sab?",
+opciones:[
+{en:"Messaging service for event-driven systems", es:"Servicio de mensajería para sistemas basados en eventos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall configuration", es:"Configuración de firewall"},
+{en:"VM network", es:"Red de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Messaging service for event-driven systems<br>
+Servicio de mensajería para sistemas basados en eventos<br><br>
+<b>Explicación:</b><br>
+Permite enviar y recibir mensajes entre aplicaciones.<br><br>
+<b>Ejemplo práctico:</b><br>
+Notificar a microservicios sobre nuevos pedidos.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Pub/Sub
+`
+},
+
+{
+pregunta_en:"9. What is Cloud Monitoring?",
+pregunta_es:"9. ¿Qué es Cloud Monitoring?",
+pronunciacion:"klaud monítorin?",
+opciones:[
+{en:"Service to monitor performance and uptime", es:"Servicio para monitorear rendimiento y disponibilidad"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"Database migration", es:"Migración de base de datos"},
+{en:"VM template", es:"Plantilla de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to monitor performance and uptime<br>
+Servicio para monitorear rendimiento y disponibilidad<br><br>
+<b>Explicación:</b><br>
+Permite visualizar métricas y crear alertas.<br><br>
+<b>Ejemplo práctico:</b><br>
+Recibir alerta cuando CPU supera 80%.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Monitoring
+`
+},
+
+{
+pregunta_en:"10. What is Cloud Logging?",
+pregunta_es:"10. ¿Qué es Cloud Logging?",
+pronunciacion:"klaud loguin?",
+opciones:[
+{en:"Service to collect and analyze logs", es:"Servicio para recopilar y analizar registros"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Network tool", es:"Herramienta de red"},
+{en:"VM template", es:"Plantilla de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to collect and analyze logs<br>
+Servicio para recopilar y analizar registros<br><br>
+<b>Explicación:</b><br>
+Centraliza registros de aplicaciones y recursos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Revisar errores de una aplicación web.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Logging
+`
+}
+//bloque 2
+
+,
+{
+pregunta_en:"11. What is Cloud Run?",
+pregunta_es:"11. ¿Qué es Cloud Run?",
+pronunciacion:"klaud ran?",
+opciones:[
+{en:"Serverless container execution service", es:"Servicio de ejecución de contenedores sin servidor"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall configuration tool", es:"Herramienta de configuración de firewall"},
+{en:"Network cable service", es:"Servicio de cableado de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Serverless container execution service<br>
+Servicio de ejecución de contenedores sin servidor<br><br>
+<b>Explicación:</b><br>
+Cloud Run permite ejecutar contenedores sin administrar infraestructura.<br><br>
+<b>Ejemplo práctico:</b><br>
+Publicar una API que escala automáticamente según tráfico.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Run
+`
+},
+
+{
+pregunta_en:"12. What is auto-scaling?",
+pregunta_es:"12. ¿Qué es el autoescalado?",
+pronunciacion:"oto skeilin?",
+opciones:[
+{en:"Automatic adjustment of resources based on demand", es:"Ajuste automático de recursos según demanda"},
+{en:"Manual hardware upgrade", es:"Actualización manual de hardware"},
+{en:"Offline deployment", es:"Despliegue sin conexión"},
+{en:"Static server configuration", es:"Configuración estática del servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Automatic adjustment of resources based on demand<br>
+Ajuste automático de recursos según demanda<br><br>
+<b>Explicación:</b><br>
+La infraestructura aumenta o disminuye capacidad según uso.<br><br>
+<b>Ejemplo práctico:</b><br>
+Incrementar instancias en Black Friday automáticamente.<br><br>
+<b>Herramienta GCP:</b><br>
+Managed Instance Groups
+`
+},
+
+{
+pregunta_en:"13. What is Cloud SQL?",
+pregunta_es:"13. ¿Qué es Cloud SQL?",
+pronunciacion:"klaud es-kiu-el?",
+opciones:[
+{en:"Managed relational database service", es:"Servicio administrado de base de datos relacional"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Network monitoring tool", es:"Herramienta de monitoreo de red"},
+{en:"Virtual machine template", es:"Plantilla de máquina virtual"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed relational database service<br>
+Servicio administrado de base de datos relacional<br><br>
+<b>Explicación:</b><br>
+Permite usar MySQL, PostgreSQL o SQL Server sin administrar servidores.<br><br>
+<b>Ejemplo práctico:</b><br>
+Base de datos para ecommerce.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud SQL
+`
+},
+
+{
+pregunta_en:"14. What is encryption?",
+pregunta_es:"14. ¿Qué es el cifrado?",
+pronunciacion:"enkripshon?",
+opciones:[
+{en:"Process of converting data into unreadable format", es:"Proceso de convertir datos en formato ilegible"},
+{en:"Deleting data permanently", es:"Eliminar datos permanentemente"},
+{en:"Backing up servers", es:"Respaldar servidores"},
+{en:"Scaling virtual machines", es:"Escalar máquinas virtuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Process of converting data into unreadable format<br>
+Proceso de convertir datos en formato ilegible<br><br>
+<b>Explicación:</b><br>
+Protege información transformándola en datos codificados.<br><br>
+<b>Ejemplo práctico:</b><br>
+Uso de HTTPS para proteger credenciales.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud KMS
+`
+},
+
+{
+pregunta_en:"15. What is a VPC?",
+pregunta_es:"15. ¿Qué es una VPC?",
+pronunciacion:"vi-pi-si?",
+opciones:[
+{en:"Virtual Private Cloud network", es:"Red virtual privada en la nube"},
+{en:"Physical data center", es:"Centro de datos físico"},
+{en:"Database type", es:"Tipo de base de datos"},
+{en:"Operating system", es:"Sistema operativo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Virtual Private Cloud network<br>
+Red virtual privada en la nube<br><br>
+<b>Explicación:</b><br>
+Permite crear redes aisladas dentro de Google Cloud.<br><br>
+<b>Ejemplo práctico:</b><br>
+Separar red de producción y testing.<br><br>
+<b>Herramienta GCP:</b><br>
+VPC Network
+`
+},
+
+{
+pregunta_en:"16. What is Cloud Functions?",
+pregunta_es:"16. ¿Qué es Cloud Functions?",
+pronunciacion:"klaud fank-shons?",
+opciones:[
+{en:"Event-driven serverless compute service", es:"Servicio de cómputo sin servidor basado en eventos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment", es:"Despliegue de máquinas virtuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Event-driven serverless compute service<br>
+Servicio de cómputo sin servidor basado en eventos<br><br>
+<b>Explicación:</b><br>
+Ejecuta código automáticamente cuando ocurre un evento.<br><br>
+<b>Ejemplo práctico:</b><br>
+Procesar imagen subida a Cloud Storage.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Functions
+`
+},
+
+{
+pregunta_en:"17. What is high availability?",
+pregunta_es:"17. ¿Qué es alta disponibilidad?",
+pronunciacion:"hai availabili-ti?",
+opciones:[
+{en:"System remains operational with minimal downtime", es:"El sistema permanece operativo con mínima interrupción"},
+{en:"Manual server shutdown", es:"Apagado manual de servidor"},
+{en:"Offline processing", es:"Procesamiento sin conexión"},
+{en:"Single point of failure", es:"Punto único de falla"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+System remains operational with minimal downtime<br>
+El sistema permanece operativo con mínima interrupción<br><br>
+<b>Explicación:</b><br>
+Distribuye cargas en múltiples zonas para asegurar disponibilidad.<br><br>
+<b>Ejemplo práctico:</b><br>
+Aplicación desplegada en 3 zonas distintas.<br><br>
+<b>Herramienta GCP:</b><br>
+Multi-zone deployment
+`
+},
+
+{
+pregunta_en:"18. What is disaster recovery?",
+pregunta_es:"18. ¿Qué es recuperación ante desastres?",
+pronunciacion:"disaster rikoveri?",
+opciones:[
+{en:"Strategy to restore systems after failure", es:"Estrategia para restaurar sistemas tras una falla"},
+{en:"Deleting logs", es:"Eliminar registros"},
+{en:"Manual configuration", es:"Configuración manual"},
+{en:"Firewall rule creation", es:"Creación de regla firewall"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Strategy to restore systems after failure<br>
+Estrategia para restaurar sistemas tras una falla<br><br>
+<b>Explicación:</b><br>
+Plan que permite restaurar operaciones críticas rápidamente.<br><br>
+<b>Ejemplo práctico:</b><br>
+Restaurar base de datos desde backup.<br><br>
+<b>Herramienta GCP:</b><br>
+Backup & Restore
+`
+},
+
+{
+pregunta_en:"19. What is Big Data?",
+pregunta_es:"19. ¿Qué es Big Data?",
+pronunciacion:"big deita?",
+opciones:[
+{en:"Extremely large datasets requiring advanced processing", es:"Conjuntos de datos extremadamente grandes que requieren procesamiento avanzado"},
+{en:"Small spreadsheets", es:"Pequeñas hojas de cálculo"},
+{en:"Offline storage only", es:"Solo almacenamiento sin conexión"},
+{en:"Manual logs", es:"Registros manuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Extremely large datasets requiring advanced processing<br>
+Conjuntos de datos extremadamente grandes que requieren procesamiento avanzado<br><br>
+<b>Explicación:</b><br>
+Datos masivos que necesitan herramientas especializadas.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar millones de transacciones en segundos.<br><br>
+<b>Herramienta GCP:</b><br>
+BigQuery
+`
+},
+
+{
+pregunta_en:"20. What is DevOps?",
+pregunta_es:"20. ¿Qué es DevOps?",
+pronunciacion:"dev-ops?",
+opciones:[
+{en:"Culture combining development and operations", es:"Cultura que combina desarrollo y operaciones"},
+{en:"Database service", es:"Servicio de base de datos"},
+{en:"Firewall management", es:"Gestión de firewall"},
+{en:"Hardware installation", es:"Instalación de hardware"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Culture combining development and operations<br>
+Cultura que combina desarrollo y operaciones<br><br>
+<b>Explicación:</b><br>
+Promueve automatización y colaboración continua.<br><br>
+<b>Ejemplo práctico:</b><br>
+Implementar CI/CD automático.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Build
+`
+},
+
+{
+pregunta_en:"21. What is Cloud Pub/Sub?",
+pregunta_es:"21. ¿Qué es Cloud Pub/Sub?",
+pronunciacion:"klaud pab sab?",
+opciones:[
+{en:"Messaging service for event-driven systems", es:"Servicio de mensajería para sistemas basados en eventos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall configuration", es:"Configuración de firewall"},
+{en:"VM network", es:"Red de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Messaging service for event-driven systems<br>
+Servicio de mensajería para sistemas basados en eventos<br><br>
+<b>Explicación:</b><br>
+Permite enviar y recibir mensajes entre aplicaciones.<br><br>
+<b>Ejemplo práctico:</b><br>
+Notificar a microservicios sobre nuevos pedidos.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Pub/Sub
+`
+},
+
+{
+pregunta_en:"22. What is Cloud Load Balancing?",
+pregunta_es:"22. ¿Qué es Cloud Load Balancing?",
+pronunciacion:"klaud lod balansin?",
+opciones:[
+{en:"Service that distributes traffic across instances", es:"Servicio que distribuye tráfico entre instancias"},
+{en:"Database replication tool", es:"Herramienta de replicación de base de datos"},
+{en:"Firewall management", es:"Gestión de firewall"},
+{en:"Operating system installer", es:"Instalador de sistema operativo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service that distributes traffic across instances<br>
+Servicio que distribuye tráfico entre instancias<br><br>
+<b>Explicación:</b><br>
+Permite mejorar disponibilidad y rendimiento distribuyendo solicitudes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Balancear tráfico entre múltiples VMs.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Load Balancing
+`
+},
+
+{
+pregunta_en:"23. What is Identity and Access Management (IAM) used for?",
+pregunta_es:"23. ¿Para qué se utiliza Identity and Access Management (IAM)?",
+pronunciacion:"ai-ei-em?",
+opciones:[
+{en:"Managing permissions and access control", es:"Gestionar permisos y control de acceso"},
+{en:"Creating virtual machines", es:"Crear máquinas virtuales"},
+{en:"Configuring DNS", es:"Configurar DNS"},
+{en:"Installing hardware", es:"Instalar hardware"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managing permissions and access control<br>
+Gestionar permisos y control de acceso<br><br>
+<b>Explicación:</b><br>
+IAM define quién puede hacer qué dentro del entorno cloud.<br><br>
+<b>Ejemplo práctico:</b><br>
+Asignar rol de solo lectura a un usuario.<br><br>
+<b>Herramienta GCP:</b><br>
+IAM
+`
+},
+
+{
+pregunta_en:"24. What is a region in Google Cloud?",
+pregunta_es:"24. ¿Qué es una región en Google Cloud?",
+pronunciacion:"uat is a riyion?",
+opciones:[
+{en:"Geographical area containing multiple zones", es:"Área geográfica que contiene múltiples zonas"},
+{en:"Billing category", es:"Categoría de facturación"},
+{en:"Firewall setting", es:"Configuración de firewall"},
+{en:"Database cluster", es:"Clúster de base de datos"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Geographical area containing multiple zones<br>
+Área geográfica que contiene múltiples zonas<br><br>
+<b>Explicación:</b><br>
+Una región agrupa zonas dentro de una ubicación geográfica.<br><br>
+<b>Ejemplo práctico:</b><br>
+us-central1 es una región.<br><br>
+<b>Herramienta GCP:</b><br>
+Infrastructure global
+`
+},
+
+{
+pregunta_en:"25. What is a zone in Google Cloud?",
+pregunta_es:"25. ¿Qué es una zona en Google Cloud?",
+pronunciacion:"uat is a zon?",
+opciones:[
+{en:"Deployment area within a region", es:"Área de despliegue dentro de una región"},
+{en:"Security certificate", es:"Certificado de seguridad"},
+{en:"Network cable", es:"Cable de red"},
+{en:"Billing alert", es:"Alerta de facturación"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Deployment area within a region<br>
+Área de despliegue dentro de una región<br><br>
+<b>Explicación:</b><br>
+Las zonas permiten distribuir cargas para alta disponibilidad.<br><br>
+<b>Ejemplo práctico:</b><br>
+us-central1-a es una zona.<br><br>
+<b>Herramienta GCP:</b><br>
+Compute Engine
+`
+}
+//bloque 3
+
+,
+{
+pregunta_en:"26. What is Cloud Spanner?",
+pregunta_es:"26. ¿Qué es Cloud Spanner?",
+pronunciacion:"klaud spanner?",
+opciones:[
+{en:"Globally distributed relational database", es:"Base de datos relacional distribuida globalmente"},
+{en:"Virtual machine service", es:"Servicio de máquinas virtuales"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Logging service", es:"Servicio de registros"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Globally distributed relational database<br>
+Base de datos relacional distribuida globalmente<br><br>
+<b>Explicación:</b><br>
+Cloud Spanner combina consistencia SQL con escalabilidad global.<br><br>
+<b>Ejemplo práctico:</b><br>
+Base de datos para una aplicación bancaria internacional.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Spanner
+`
+},
+{
+pregunta_en:"27. What is Firestore?",
+pregunta_es:"27. ¿Qué es Firestore?",
+pronunciacion:"fai-uh-stor?",
+opciones:[
+{en:"NoSQL document database", es:"Base de datos NoSQL de documentos"},
+{en:"Relational database", es:"Base de datos relacional"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"Monitoring tool", es:"Herramienta de monitoreo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+NoSQL document database<br>
+Base de datos NoSQL de documentos<br><br>
+<b>Explicación:</b><br>
+Firestore permite almacenar datos estructurados en documentos y colecciones.<br><br>
+<b>Ejemplo práctico:</b><br>
+Guardar perfiles de usuario de una aplicación móvil.<br><br>
+<b>Herramienta GCP:</b><br>
+Firestore
+`
+},
+{
+pregunta_en:"28. What is Bigtable?",
+pregunta_es:"28. ¿Qué es Bigtable?",
+pronunciacion:"big-teibol?",
+opciones:[
+{en:"NoSQL wide-column database", es:"Base de datos NoSQL de columnas anchas"},
+{en:"SQL relational database", es:"Base de datos relacional SQL"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"Logging service", es:"Servicio de registros"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+NoSQL wide-column database<br>
+Base de datos NoSQL de columnas anchas<br><br>
+<b>Explicación:</b><br>
+Bigtable está optimizado para grandes volúmenes de datos y baja latencia.<br><br>
+<b>Ejemplo práctico:</b><br>
+Almacenar métricas de sensores IoT o registros masivos.<br><br>
+<b>Herramienta GCP:</b><br>
+Bigtable
+`
+},
+{
+pregunta_en:"29. What is Cloud Memorystore?",
+pregunta_es:"29. ¿Qué es Cloud Memorystore?",
+pronunciacion:"klaud memo-ristor?",
+opciones:[
+{en:"Managed in-memory caching service", es:"Servicio de cache en memoria gestionado"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed in-memory caching service<br>
+Servicio de cache en memoria gestionado<br><br>
+<b>Explicación:</b><br>
+Mejora el rendimiento de aplicaciones almacenando temporalmente datos en memoria.<br><br>
+<b>Ejemplo práctico:</b><br>
+Cache de sesiones de usuarios para una aplicación web.<br><br>
+<b>Herramienta GCP:</b><br>
+Memorystore
+`
+},
+{
+pregunta_en:"30. What is Cloud Dataflow?",
+pregunta_es:"30. ¿Qué es Cloud Dataflow?",
+pronunciacion:"klaud deita-flou?",
+opciones:[
+{en:"Stream and batch data processing service", es:"Servicio de procesamiento de datos en tiempo real y por lotes"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"VM service", es:"Servicio de VM"},
+{en:"Logging service", es:"Servicio de registros"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Stream and batch data processing service<br>
+Servicio de procesamiento de datos en tiempo real y por lotes<br><br>
+<b>Explicación:</b><br>
+Permite crear pipelines para transformar y analizar datos en tiempo real o por lotes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Procesar logs de usuario en tiempo real para análisis de comportamiento.<br><br>
+<b>Herramienta GCP:</b><br>
+Dataflow
+`
+},
+{
+pregunta_en:"31. What is Cloud Composer?",
+pregunta_es:"31. ¿Qué es Cloud Composer?",
+pronunciacion:"klaud kom-po-zer?",
+opciones:[
+{en:"Managed workflow orchestration service", es:"Servicio gestionado de orquestación de flujos de trabajo"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed workflow orchestration service<br>
+Servicio gestionado de orquestación de flujos de trabajo<br><br>
+<b>Explicación:</b><br>
+Permite programar, monitorear y administrar pipelines de datos de forma sencilla.<br><br>
+<b>Ejemplo práctico:</b><br>
+Orquestar ETL entre BigQuery y Cloud Storage.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Composer
+`
+},
+{
+pregunta_en:"32. What is AI Platform?",
+pregunta_es:"32. ¿Qué es AI Platform?",
+pronunciacion:"ai plat-form?",
+opciones:[
+{en:"Platform to build and deploy ML models", es:"Plataforma para construir y desplegar modelos de ML"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Database service", es:"Servicio de base de datos"},
+{en:"Network tool", es:"Herramienta de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform to build and deploy ML models<br>
+Plataforma para construir y desplegar modelos de ML<br><br>
+<b>Explicación:</b><br>
+Permite entrenar y desplegar modelos de machine learning en la nube.<br><br>
+<b>Ejemplo práctico:</b><br>
+Clasificación automática de imágenes subidas a Cloud Storage.<br><br>
+<b>Herramienta GCP:</b><br>
+AI Platform
+`
+},
+{
+pregunta_en:"33. What is TensorFlow on GCP?",
+pregunta_es:"33. ¿Qué es TensorFlow en GCP?",
+pronunciacion:"ten-sor flou?",
+opciones:[
+{en:"Machine learning library for building models", es:"Librería de machine learning para construir modelos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Machine learning library for building models<br>
+Librería de machine learning para construir modelos<br><br>
+<b>Explicación:</b><br>
+TensorFlow se integra con GCP para entrenar modelos escalables.<br><br>
+<b>Ejemplo práctico:</b><br>
+Entrenar un modelo de reconocimiento de imágenes.<br><br>
+<b>Herramienta GCP:</b><br>
+TensorFlow + AI Platform
+`
+},
+{
+pregunta_en:"34. What is Cloud AutoML?",
+pregunta_es:"34. ¿Qué es Cloud AutoML?",
+pronunciacion:"klaud auto-em-el?",
+opciones:[
+{en:"Service to build custom ML models with minimal coding", es:"Servicio para construir modelos ML personalizados con mínimo código"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Network tool", es:"Herramienta de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to build custom ML models with minimal coding<br>
+Servicio para construir modelos ML personalizados con mínimo código<br><br>
+<b>Explicación:</b><br>
+Permite crear modelos de visión, lenguaje y traducción sin experiencia avanzada.<br><br>
+<b>Ejemplo práctico:</b><br>
+Clasificar automáticamente imágenes de productos.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud AutoML
+`
+},
+{
+pregunta_en:"35. What is Cloud Vision API?",
+pregunta_es:"35. ¿Qué es Cloud Vision API?",
+pronunciacion:"klaud vishon ei-pi-ai?",
+opciones:[
+{en:"Service to analyze images using ML", es:"Servicio para analizar imágenes usando ML"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to analyze images using ML<br>
+Servicio para analizar imágenes usando ML<br><br>
+<b>Explicación:</b><br>
+Detecta objetos, texto y caras en imágenes automáticamente.<br><br>
+<b>Ejemplo práctico:</b><br>
+Extraer texto de fotos de facturas.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Vision API
+`
+},
+{
+pregunta_en:"36. What is Cloud Natural Language API?",
+pregunta_es:"36. ¿Qué es Cloud Natural Language API?",
+pronunciacion:"klaud natural lang-wich ei-pi-ai?",
+opciones:[
+{en:"Service to analyze text using ML", es:"Servicio para analizar texto usando ML"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to analyze text using ML<br>
+Servicio para analizar texto usando ML<br><br>
+<b>Explicación:</b><br>
+Permite identificar entidades, sentimientos y categorías en textos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar reseñas de clientes automáticamente.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Natural Language API
+`
+},
+{
+pregunta_en:"37. What is Cloud Translation API?",
+pregunta_es:"37. ¿Qué es Cloud Translation API?",
+pronunciacion:"klaud trans-ley-shon ei-pi-ai?",
+opciones:[
+{en:"Service to translate text between languages", es:"Servicio para traducir texto entre idiomas"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to translate text between languages<br>
+Servicio para traducir texto entre idiomas<br><br>
+<b>Explicación:</b><br>
+Traduce automáticamente contenido textual de manera escalable.<br><br>
+<b>Ejemplo práctico:</b><br>
+Traducir descripciones de productos en un ecommerce.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Translation API
+`
+},
+{
+pregunta_en:"38. What is Cloud Text-to-Speech?",
+pregunta_es:"38. ¿Qué es Cloud Text-to-Speech?",
+pronunciacion:"klaud text tu spich?",
+opciones:[
+{en:"Service to convert text into natural speech", es:"Servicio para convertir texto en voz natural"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to convert text into natural speech<br>
+Servicio para convertir texto en voz natural<br><br>
+<b>Explicación:</b><br>
+Permite crear aplicaciones que leen texto automáticamente.<br><br>
+<b>Ejemplo práctico:</b><br>
+Lectura de mensajes de notificaciones en una app.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Text-to-Speech
+`
+},
+{
+pregunta_en:"39. What is Cloud Speech-to-Text?",
+pregunta_es:"39. ¿Qué es Cloud Speech-to-Text?",
+pronunciacion:"klaud spich tu text?",
+opciones:[
+{en:"Service to convert speech into text", es:"Servicio para convertir voz en texto"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to convert speech into text<br>
+Servicio para convertir voz en texto<br><br>
+<b>Explicación:</b><br>
+Transcribe audio en tiempo real o archivos de audio.<br><br>
+<b>Ejemplo práctico:</b><br>
+Crear subtítulos automáticos para videos.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Speech-to-Text
+`
+},
+{
+pregunta_en:"40. What is Dialogflow?",
+pregunta_es:"40. ¿Qué es Dialogflow?",
+pronunciacion:"di-a-log-flou?",
+opciones:[
+{en:"Service to build conversational agents (chatbots)", es:"Servicio para construir agentes conversacionales (chatbots)"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to build conversational agents (chatbots)<br>
+Servicio para construir agentes conversacionales (chatbots)<br><br>
+<b>Explicación:</b><br>
+Permite crear chatbots inteligentes con NLP y ML.<br><br>
+<b>Ejemplo práctico:</b><br>
+Chatbot de soporte al cliente para una web.<br><br>
+<b>Herramienta GCP:</b><br>
+Dialogflow
+`
+}
+//bloque 4
+
+// BLOQUE 4: Preguntas 41–60
+,
+{
+pregunta_en:"41. What is Cloud Kubernetes Engine (GKE)?",
+pregunta_es:"41. ¿Qué es Cloud Kubernetes Engine (GKE)?",
+pronunciacion:"jee-ke-i?",
+opciones:[
+{en:"Managed Kubernetes container orchestration service", es:"Servicio gestionado de orquestación de contenedores Kubernetes"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"Monitoring tool", es:"Herramienta de monitoreo"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed Kubernetes container orchestration service<br>
+Servicio gestionado de orquestación de contenedores Kubernetes<br><br>
+<b>Explicación:</b><br>
+GKE permite desplegar, gestionar y escalar contenedores con Kubernetes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Desplegar microservicios en contenedores que escalan automáticamente.<br><br>
+<b>Herramienta GCP:</b><br>
+Google Kubernetes Engine
+`
+},
+{
+pregunta_en:"42. What is Anthos?",
+pregunta_es:"42. ¿Qué es Anthos?",
+pronunciacion:"an-thos?",
+opciones:[
+{en:"Platform to manage hybrid and multi-cloud environments", es:"Plataforma para gestionar entornos híbridos y multi-nube"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform to manage hybrid and multi-cloud environments<br>
+Plataforma para gestionar entornos híbridos y multi-nube<br><br>
+<b>Explicación:</b><br>
+Anthos permite unificar la gestión de aplicaciones en entornos locales y en múltiples nubes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Migrar cargas de trabajo entre Google Cloud y AWS manteniendo control centralizado.<br><br>
+<b>Herramienta GCP:</b><br>
+Anthos
+`
+},
+{
+pregunta_en:"43. What is Cloud Functions?",
+pregunta_es:"43. ¿Qué es Cloud Functions?",
+pronunciacion:"klaud fank-shons?",
+opciones:[
+{en:"Event-driven serverless compute service", es:"Servicio de cómputo sin servidor basado en eventos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Event-driven serverless compute service<br>
+Servicio de cómputo sin servidor basado en eventos<br><br>
+<b>Explicación:</b><br>
+Ejecuta funciones automáticamente en respuesta a eventos de la nube.<br><br>
+<b>Ejemplo práctico:</b><br>
+Procesar imágenes subidas a Cloud Storage automáticamente.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Functions
+`
+},
+{
+pregunta_en:"44. What is Cloud Run?",
+pregunta_es:"44. ¿Qué es Cloud Run?",
+pronunciacion:"klaud ran?",
+opciones:[
+{en:"Serverless container execution service", es:"Servicio de ejecución de contenedores sin servidor"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"Network service", es:"Servicio de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Serverless container execution service<br>
+Servicio de ejecución de contenedores sin servidor<br><br>
+<b>Explicación:</b><br>
+Permite ejecutar contenedores en un entorno sin preocuparse por la infraestructura.<br><br>
+<b>Ejemplo práctico:</b><br>
+Publicar una API que escala automáticamente según la demanda.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Run
+`
+},
+{
+pregunta_en:"45. What is Cloud Endpoints?",
+pregunta_es:"45. ¿Qué es Cloud Endpoints?",
+pronunciacion:"klaud en-dpoints?",
+opciones:[
+{en:"API management service", es:"Servicio de gestión de APIs"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall manager", es:"Administrador de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API management service<br>
+Servicio de gestión de APIs<br><br>
+<b>Explicación:</b><br>
+Permite exponer, proteger y monitorizar APIs.<br><br>
+<b>Ejemplo práctico:</b><br>
+Publicar un API REST con autenticación y cuotas de uso.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Endpoints
+`
+},
+{
+pregunta_en:"46. What is Cloud IAM?",
+pregunta_es:"46. ¿Qué es Cloud IAM?",
+pronunciacion:"ai-ei-em?",
+opciones:[
+{en:"Identity and Access Management", es:"Gestión de identidad y acceso"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall service", es:"Servicio de firewall"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Identity and Access Management<br>
+Gestión de identidad y acceso<br><br>
+<b>Explicación:</b><br>
+IAM controla quién tiene acceso a qué recursos dentro de GCP.<br><br>
+<b>Ejemplo práctico:</b><br>
+Asignar rol de editor a un desarrollador y de solo lectura a un auditor.<br><br>
+<b>Herramienta GCP:</b><br>
+IAM
+`
+},
+{
+pregunta_en:"47. What is Cloud Security Command Center?",
+pregunta_es:"47. ¿Qué es Cloud Security Command Center?",
+pronunciacion:"klaud se-kuriti com-mand sen-ter?",
+opciones:[
+{en:"Security and risk management platform", es:"Plataforma de seguridad y gestión de riesgos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"VM deployment tool", es:"Herramienta de despliegue de VM"},
+{en:"Networking tool", es:"Herramienta de red"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Security and risk management platform<br>
+Plataforma de seguridad y gestión de riesgos<br><br>
+<b>Explicación:</b><br>
+Permite monitorear vulnerabilidades y riesgos en los recursos de GCP.<br><br>
+<b>Ejemplo práctico:</b><br>
+Detectar configuraciones inseguras en Cloud Storage o Compute Engine.<br><br>
+<b>Herramienta GCP:</b><br>
+Security Command Center
+`
+},
+{
+pregunta_en:"48. What is Cloud Key Management Service (KMS)?",
+pregunta_es:"48. ¿Qué es Cloud Key Management Service (KMS)?",
+pronunciacion:"klaud key man-a-jment servis?",
+opciones:[
+{en:"Service to manage encryption keys", es:"Servicio para gestionar llaves de cifrado"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to manage encryption keys<br>
+Servicio para gestionar llaves de cifrado<br><br>
+<b>Explicación:</b><br>
+Permite crear, rotar y auditar llaves de cifrado para proteger datos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Cifrar datos sensibles en Cloud Storage o BigQuery.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud KMS
+`
+},
+{
+pregunta_en:"49. What is Cloud Logging?",
+pregunta_es:"49. ¿Qué es Cloud Logging?",
+pronunciacion:"klaud lo-ging?",
+opciones:[
+{en:"Service to collect and analyze logs", es:"Servicio para recopilar y analizar registros"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to collect and analyze logs<br>
+Servicio para recopilar y analizar registros<br><br>
+<b>Explicación:</b><br>
+Centraliza registros de aplicaciones y recursos para monitoreo y auditoría.<br><br>
+<b>Ejemplo práctico:</b><br>
+Ver logs de errores de todas las instancias de Compute Engine.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Logging
+`
+},
+{
+pregunta_en:"50. What is Cloud Monitoring?",
+pregunta_es:"50. ¿Qué es Cloud Monitoring?",
+pronunciacion:"klaud mon-i-tor-ing?",
+opciones:[
+{en:"Service to monitor resources and applications", es:"Servicio para monitorear recursos y aplicaciones"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to monitor resources and applications<br>
+Servicio para monitorear recursos y aplicaciones<br><br>
+<b>Explicación:</b><br>
+Proporciona métricas, alertas y paneles para supervisar el estado de la infraestructura.<br><br>
+<b>Ejemplo práctico:</b><br>
+Recibir alertas cuando la CPU de una VM exceda el 80% de uso.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Monitoring
+`
+}
+,
+// BLOQUE 4: Preguntas 51–60
+{
+pregunta_en:"51. What is Cloud Trace?",
+pregunta_es:"51. ¿Qué es Cloud Trace?",
+pronunciacion:"klaud treis?",
+opciones:[
+{en:"Distributed tracing system for performance analysis", es:"Sistema de trazado distribuido para análisis de rendimiento"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Distributed tracing system for performance analysis<br>
+Sistema de trazado distribuido para análisis de rendimiento<br><br>
+<b>Explicación:</b><br>
+Cloud Trace permite identificar cuellos de botella y latencias en aplicaciones distribuidas.<br><br>
+<b>Ejemplo práctico:</b><br>
+Rastrear el tiempo de respuesta de una API compuesta por microservicios.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Trace
+`
+},
+{
+pregunta_en:"52. What is Cloud Debugger?",
+pregunta_es:"52. ¿Qué es Cloud Debugger?",
+pronunciacion:"klaud di-bager?",
+opciones:[
+{en:"Tool to debug applications in production", es:"Herramienta para depurar aplicaciones en producción"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Tool to debug applications in production<br>
+Herramienta para depurar aplicaciones en producción<br><br>
+<b>Explicación:</b><br>
+Permite inspeccionar código en ejecución sin interrumpir la aplicación.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar y corregir errores en una aplicación desplegada en GKE sin detenerla.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Debugger
+`
+},
+{
+pregunta_en:"53. What is Cloud Profiler?",
+pregunta_es:"53. ¿Qué es Cloud Profiler?",
+pronunciacion:"klaud pro-filer?",
+opciones:[
+{en:"Continuous profiling of applications for performance optimization", es:"Perfilado continuo de aplicaciones para optimización de rendimiento"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Continuous profiling of applications for performance optimization<br>
+Perfilado continuo de aplicaciones para optimización de rendimiento<br><br>
+<b>Explicación:</b><br>
+Monitorea el uso de CPU y memoria de las aplicaciones en tiempo real para mejorar eficiencia.<br><br>
+<b>Ejemplo práctico:</b><br>
+Detectar funciones que consumen demasiada CPU en una aplicación en producción.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Profiler
+`
+},
+{
+pregunta_en:"54. What is Cloud Security Scanner?",
+pregunta_es:"54. ¿Qué es Cloud Security Scanner?",
+pronunciacion:"klaud se-kuriti skaner?",
+opciones:[
+{en:"Tool to identify vulnerabilities in App Engine apps", es:"Herramienta para identificar vulnerabilidades en aplicaciones de App Engine"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Tool to identify vulnerabilities in App Engine apps<br>
+Herramienta para identificar vulnerabilidades en aplicaciones de App Engine<br><br>
+<b>Explicación:</b><br>
+Escanea automáticamente aplicaciones en busca de vulnerabilidades comunes como XSS o inyecciones SQL.<br><br>
+<b>Ejemplo práctico:</b><br>
+Detectar errores de seguridad antes de publicar una app web en App Engine.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Security Scanner
+`
+},
+{
+pregunta_en:"55. What is Cloud VPN?",
+pregunta_es:"55. ¿Qué es Cloud VPN?",
+pronunciacion:"klaud vi-pi-en?",
+opciones:[
+{en:"Service to connect on-premises networks securely to GCP", es:"Servicio para conectar redes locales de forma segura a GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to connect on-premises networks securely to GCP<br>
+Servicio para conectar redes locales de forma segura a GCP<br><br>
+<b>Explicación:</b><br>
+Permite extender la red corporativa a Google Cloud mediante túneles VPN cifrados.<br><br>
+<b>Ejemplo práctico:</b><br>
+Conectar un centro de datos local a una VPC de GCP para comunicación segura.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud VPN
+`
+},
+{
+pregunta_en:"56. What is Cloud Interconnect?",
+pregunta_es:"56. ¿Qué es Cloud Interconnect?",
+pronunciacion:"klaud in-ter-con-nect?",
+opciones:[
+{en:"Service for dedicated physical connections to GCP", es:"Servicio de conexiones físicas dedicadas a GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service for dedicated physical connections to GCP<br>
+Servicio de conexiones físicas dedicadas a GCP<br><br>
+<b>Explicación:</b><br>
+Proporciona enlaces privados de alta velocidad y baja latencia entre tu red y GCP.<br><br>
+<b>Ejemplo práctico:</b><br>
+Conectar un centro de datos corporativo a GCP sin pasar por Internet público.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Interconnect
+`
+},
+{
+pregunta_en:"57. What is Cloud CDN?",
+pregunta_es:"57. ¿Qué es Cloud CDN?",
+pronunciacion:"klaud si-di-en?",
+opciones:[
+{en:"Content delivery network service", es:"Servicio de red de entrega de contenido"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Content delivery network service<br>
+Servicio de red de entrega de contenido<br><br>
+<b>Explicación:</b><br>
+Distribuye contenido globalmente para mejorar velocidad y disponibilidad.<br><br>
+<b>Ejemplo práctico:</b><br>
+Servir imágenes y videos de una web a usuarios globales con baja latencia.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud CDN
+`
+},
+{
+pregunta_en:"58. What is Cloud Storage?",
+pregunta_es:"58. ¿Qué es Cloud Storage?",
+pronunciacion:"klaud stor-idge?",
+opciones:[
+{en:"Object storage service for files and blobs", es:"Servicio de almacenamiento de objetos para archivos y blobs"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Object storage service for files and blobs<br>
+Servicio de almacenamiento de objetos para archivos y blobs<br><br>
+<b>Explicación:</b><br>
+Permite guardar y recuperar cualquier tipo de archivo de manera escalable.<br><br>
+<b>Ejemplo práctico:</b><br>
+Almacenar backups, imágenes o logs de aplicaciones.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Storage
+`
+},
+{
+pregunta_en:"59. What is BigQuery?",
+pregunta_es:"59. ¿Qué es BigQuery?",
+pronunciacion:"big-qui-ri?",
+opciones:[
+{en:"Serverless data warehouse for analytics", es:"Almacén de datos sin servidor para análisis"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Serverless data warehouse for analytics<br>
+Almacén de datos sin servidor para análisis<br><br>
+<b>Explicación:</b><br>
+Permite ejecutar consultas SQL rápidas sobre grandes volúmenes de datos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar millones de registros de ventas en segundos para generar reportes.<br><br>
+<b>Herramienta GCP:</b><br>
+BigQuery
+`
+},
+{
+pregunta_en:"60. What is Cloud Spanner?",
+pregunta_es:"60. ¿Qué es Cloud Spanner?",
+pronunciacion:"klaud spanner?",
+opciones:[
+{en:"Globally distributed relational database", es:"Base de datos relacional distribuida globalmente"},
+{en:"Database engine", es:"Motor de base de datos local"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"VM deployment service", es:"Servicio de despliegue de VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Globally distributed relational database<br>
+Base de datos relacional distribuida globalmente<br><br>
+<b>Explicación:</b><br>
+Combina consistencia transaccional con escalabilidad horizontal global.<br><br>
+<b>Ejemplo práctico:</b><br>
+Gestionar inventarios y transacciones en tiempo real en múltiples regiones.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Spanner
+`
+}
+
+// BLOQUE 5: Preguntas 61–80
+,
+{
+pregunta_en:"61. What is Cloud Bigtable?",
+pregunta_es:"61. ¿Qué es Cloud Bigtable?",
+pronunciacion:"klaud big-tei-bl?",
+opciones:[
+{en:"NoSQL wide-column database", es:"Base de datos NoSQL de columnas anchas"},
+{en:"Relational database", es:"Base de datos relacional"},
+{en:"File storage service", es:"Servicio de almacenamiento de archivos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+NoSQL wide-column database<br>
+Base de datos NoSQL de columnas anchas<br><br>
+<b>Explicación:</b><br>
+Bigtable está diseñada para datos de gran volumen y baja latencia, ideal para análisis en tiempo real.<br><br>
+<b>Ejemplo práctico:</b><br>
+Gestionar datos de sensores IoT o historial de usuario en tiempo real.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Bigtable
+`
+},
+{
+pregunta_en:"62. What is Cloud Datastore / Firestore?",
+pregunta_es:"62. ¿Qué es Cloud Datastore / Firestore?",
+pronunciacion:"klaud data-stor / fire-stor?",
+opciones:[
+{en:"NoSQL document database", es:"Base de datos NoSQL de documentos"},
+{en:"Relational database", es:"Base de datos relacional"},
+{en:"Key management tool", es:"Herramienta de gestión de llaves"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+NoSQL document database<br>
+Base de datos NoSQL de documentos<br><br>
+<b>Explicación:</b><br>
+Firestore permite almacenar documentos y colecciones, ideal para aplicaciones web y móviles.<br><br>
+<b>Ejemplo práctico:</b><br>
+Guardar perfiles de usuario y chat en tiempo real en una app móvil.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Firestore / Datastore
+`
+},
+{
+pregunta_en:"63. What is Cloud Pub/Sub?",
+pregunta_es:"63. ¿Qué es Cloud Pub/Sub?",
+pronunciacion:"klaud pab / sab?",
+opciones:[
+{en:"Messaging service for event-driven architectures", es:"Servicio de mensajería para arquitecturas basadas en eventos"},
+{en:"Relational database", es:"Base de datos relacional"},
+{en:"File storage service", es:"Servicio de almacenamiento de archivos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Messaging service for event-driven architectures<br>
+Servicio de mensajería para arquitecturas basadas en eventos<br><br>
+<b>Explicación:</b><br>
+Permite enviar y recibir mensajes entre servicios desacoplados.<br><br>
+<b>Ejemplo práctico:</b><br>
+Notificar a microservicios cuando un usuario sube un archivo.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Pub/Sub
+`
+},
+{
+pregunta_en:"64. What is Cloud Dataflow?",
+pregunta_es:"64. ¿Qué es Cloud Dataflow?",
+pronunciacion:"klaud data-flow?",
+opciones:[
+{en:"Stream and batch data processing service", es:"Servicio para procesamiento de datos en tiempo real y por lotes"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"Serverless container service", es:"Servicio de contenedores sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Stream and batch data processing service<br>
+Servicio para procesamiento de datos en tiempo real y por lotes<br><br>
+<b>Explicación:</b><br>
+Permite construir pipelines de datos para transformar y analizar grandes volúmenes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Procesar datos de sensores IoT en tiempo real y guardarlos en BigQuery.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Dataflow
+`
+},
+{
+pregunta_en:"65. What is Cloud Dataproc?",
+pregunta_es:"65. ¿Qué es Cloud Dataproc?",
+pronunciacion:"klaud data-prok?",
+opciones:[
+{en:"Managed Hadoop and Spark service", es:"Servicio gestionado de Hadoop y Spark"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed Hadoop and Spark service<br>
+Servicio gestionado de Hadoop y Spark<br><br>
+<b>Explicación:</b><br>
+Permite ejecutar clústeres de procesamiento de datos de forma rápida y escalable.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar grandes volúmenes de logs o datos históricos para reportes.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Dataproc
+`
+},
+{
+pregunta_en:"66. What is Cloud Composer?",
+pregunta_es:"66. ¿Qué es Cloud Composer?",
+pronunciacion:"klaud com-po-ser?",
+opciones:[
+{en:"Managed workflow orchestration service", es:"Servicio gestionado de orquestación de flujos de trabajo"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed workflow orchestration service<br>
+Servicio gestionado de orquestación de flujos de trabajo<br><br>
+<b>Explicación:</b><br>
+Composer automatiza la ejecución de pipelines y tareas dependientes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Programar pipelines de ETL para cargar datos en BigQuery.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Composer
+`
+},
+{
+pregunta_en:"67. What is Cloud AI Platform?",
+pregunta_es:"67. ¿Qué es Cloud AI Platform?",
+pronunciacion:"klaud ai plat-form?",
+opciones:[
+{en:"Platform for building and deploying machine learning models", es:"Plataforma para construir y desplegar modelos de aprendizaje automático"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Firewall tool", es:"Herramienta de firewall"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform for building and deploying machine learning models<br>
+Plataforma para construir y desplegar modelos de aprendizaje automático<br><br>
+<b>Explicación:</b><br>
+Permite entrenar y servir modelos de ML de manera escalable.<br><br>
+<b>Ejemplo práctico:</b><br>
+Entrenar un modelo de predicción de demanda y desplegarlo como API.<br><br>
+<b>Herramienta GCP:</b><br>
+AI Platform
+`
+},
+{
+pregunta_en:"68. What is Cloud AutoML?",
+pregunta_es:"68. ¿Qué es Cloud AutoML?",
+pronunciacion:"klaud auto-em-el?",
+opciones:[
+{en:"Automated machine learning for custom models", es:"Aprendizaje automático automatizado para modelos personalizados"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Automated machine learning for custom models<br>
+Aprendizaje automático automatizado para modelos personalizados<br><br>
+<b>Explicación:</b><br>
+AutoML permite entrenar modelos sin necesidad de codificación avanzada.<br><br>
+<b>Ejemplo práctico:</b><br>
+Crear un modelo de clasificación de imágenes para un inventario de productos.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud AutoML
+`
+},
+{
+pregunta_en:"69. What is Cloud Vision API?",
+pregunta_es:"69. ¿Qué es Cloud Vision API?",
+pronunciacion:"klaud vi-sion ei-pi-ai?",
+opciones:[
+{en:"API for image analysis and recognition", es:"API para análisis y reconocimiento de imágenes"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API for image analysis and recognition<br>
+API para análisis y reconocimiento de imágenes<br><br>
+<b>Explicación:</b><br>
+Permite detectar objetos, texto, rostros y etiquetas en imágenes.<br><br>
+<b>Ejemplo práctico:</b><br>
+Clasificar automáticamente fotos de productos en un ecommerce.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Vision API
+`
+},
+{
+pregunta_en:"70. What is Cloud Natural Language API?",
+pregunta_es:"70. ¿Qué es Cloud Natural Language API?",
+pronunciacion:"klaud nach-ur-al lang-widj ei-pi-ai?",
+opciones:[
+{en:"API for text analysis and understanding", es:"API para análisis y comprensión de texto"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API for text analysis and understanding<br>
+API para análisis y comprensión de texto<br><br>
+<b>Explicación:</b><br>
+Permite extraer entidades, sentimientos y sintaxis de textos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar comentarios de clientes para determinar satisfacción.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Natural Language API
+`
+}
+// BLOQUE 5: Preguntas 71–80
+,
+{
+pregunta_en:"71. What is Cloud Translation API?",
+pregunta_es:"71. ¿Qué es Cloud Translation API?",
+pronunciacion:"klaud trans-lei-shon ei-pi-ai?",
+opciones:[
+{en:"API for translating text between languages", es:"API para traducir texto entre idiomas"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API for translating text between languages<br>
+API para traducir texto entre idiomas<br><br>
+<b>Explicación:</b><br>
+Permite traducir texto de manera automática usando ML avanzado.<br><br>
+<b>Ejemplo práctico:</b><br>
+Traducir automáticamente comentarios de clientes en una aplicación global.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Translation API
+`
+},
+{
+pregunta_en:"72. What is Cloud Text-to-Speech API?",
+pregunta_es:"72. ¿Qué es Cloud Text-to-Speech API?",
+pronunciacion:"klaud text-tu-spi-ch ei-pi-ai?",
+opciones:[
+{en:"API to convert text into natural-sounding speech", es:"API para convertir texto en voz natural"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API to convert text into natural-sounding speech<br>
+API para convertir texto en voz natural<br><br>
+<b>Explicación:</b><br>
+Permite generar audio a partir de texto con voces naturales en múltiples idiomas.<br><br>
+<b>Ejemplo práctico:</b><br>
+Crear un asistente de voz que lea mensajes o notificaciones.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Text-to-Speech API
+`
+},
+{
+pregunta_en:"73. What is Cloud Speech-to-Text API?",
+pregunta_es:"73. ¿Qué es Cloud Speech-to-Text API?",
+pronunciacion:"klaud spi-ch-tu-text ei-pi-ai?",
+opciones:[
+{en:"API to convert spoken language into text", es:"API para convertir lenguaje hablado en texto"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API to convert spoken language into text<br>
+API para convertir lenguaje hablado en texto<br><br>
+<b>Explicación:</b><br>
+Permite transcribir audio a texto para aplicaciones de reconocimiento de voz.<br><br>
+<b>Ejemplo práctico:</b><br>
+Transcribir reuniones o llamadas automáticamente.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Speech-to-Text API
+`
+},
+{
+pregunta_en:"74. What is Cloud Video Intelligence API?",
+pregunta_es:"74. ¿Qué es Cloud Video Intelligence API?",
+pronunciacion:"klaud vi-deo in-tel-i-jens ei-pi-ai?",
+opciones:[
+{en:"API to analyze video content automatically", es:"API para analizar contenido de video automáticamente"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API to analyze video content automatically<br>
+API para analizar contenido de video automáticamente<br><br>
+<b>Explicación:</b><br>
+Permite detectar objetos, escenas y actividades dentro de videos.<br><br>
+<b>Ejemplo práctico:</b><br>
+Indexar automáticamente videos subidos por usuarios para búsqueda.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Video Intelligence API
+`
+},
+{
+pregunta_en:"75. What is Cloud AutoML Tables?",
+pregunta_es:"75. ¿Qué es Cloud AutoML Tables?",
+pronunciacion:"klaud auto-em-el tei-buls?",
+opciones:[
+{en:"AutoML for structured tabular data", es:"AutoML para datos estructurados en tablas"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+AutoML for structured tabular data<br>
+AutoML para datos estructurados en tablas<br><br>
+<b>Explicación:</b><br>
+Permite entrenar modelos predictivos sobre datos tabulares sin escribir código complejo.<br><br>
+<b>Ejemplo práctico:</b><br>
+Predecir ventas o churn de clientes basado en historial de transacciones.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud AutoML Tables
+`
+},
+{
+pregunta_en:"76. What is Cloud AI Vision Product Search?",
+pregunta_es:"76. ¿Qué es Cloud AI Vision Product Search?",
+pronunciacion:"klaud ai vi-sion pro-duct search?",
+opciones:[
+{en:"API for searching products using images", es:"API para buscar productos usando imágenes"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API for searching products using images<br>
+API para buscar productos usando imágenes<br><br>
+<b>Explicación:</b><br>
+Permite a los usuarios encontrar productos similares a una imagen dada.<br><br>
+<b>Ejemplo práctico:</b><br>
+Buscar ropa o accesorios similares a una foto subida en un ecommerce.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Vision Product Search
+`
+},
+{
+pregunta_en:"77. What is Cloud AI Recommendations AI?",
+pregunta_es:"77. ¿Qué es Cloud AI Recommendations AI?",
+pronunciacion:"klaud ai re-com-en-day-shons ai?",
+opciones:[
+{en:"API for personalized product recommendations", es:"API para recomendaciones personalizadas de productos"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+API for personalized product recommendations<br>
+API para recomendaciones personalizadas de productos<br><br>
+<b>Explicación:</b><br>
+Utiliza ML para ofrecer sugerencias de productos personalizadas a usuarios.<br><br>
+<b>Ejemplo práctico:</b><br>
+Recomendar artículos de interés en un ecommerce según historial de compras.<br><br>
+<b>Herramienta GCP:</b><br>
+Recommendations AI
+`
+},
+{
+pregunta_en:"78. What is Cloud AI Dialogflow?",
+pregunta_es:"78. ¿Qué es Cloud AI Dialogflow?",
+pronunciacion:"klaud ai dia-log-flow?",
+opciones:[
+{en:"Platform for building conversational interfaces", es:"Plataforma para construir interfaces conversacionales"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform for building conversational interfaces<br>
+Plataforma para construir interfaces conversacionales<br><br>
+<b>Explicación:</b><br>
+Permite crear chatbots y asistentes virtuales que entienden lenguaje natural.<br><br>
+<b>Ejemplo práctico:</b><br>
+Atención al cliente automatizada en un sitio web mediante chatbot.<br><br>
+<b>Herramienta GCP:</b><br>
+Dialogflow
+`
+},
+{
+pregunta_en:"79. What is Cloud AI Video AI?",
+pregunta_es:"79. ¿Qué es Cloud AI Video AI?",
+pronunciacion:"klaud ai vi-deo ai?",
+opciones:[
+{en:"Platform for analyzing and understanding video content", es:"Plataforma para analizar y comprender contenido de video"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Platform for analyzing and understanding video content<br>
+Plataforma para analizar y comprender contenido de video<br><br>
+<b>Explicación:</b><br>
+Permite detectar objetos, personas y acciones dentro de videos para análisis y búsqueda.<br><br>
+<b>Ejemplo práctico:</b><br>
+Analizar videos de seguridad para detectar actividad sospechosa.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Video AI
+`
+},
+{
+pregunta_en:"80. What is Cloud AI Text-to-Video?",
+pregunta_es:"80. ¿Qué es Cloud AI Text-to-Video?",
+pronunciacion:"klaud ai text-tu-vi-deo?",
+opciones:[
+{en:"Service that generates videos from text descriptions", es:"Servicio que genera videos a partir de descripciones de texto"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service that generates videos from text descriptions<br>
+Servicio que genera videos a partir de descripciones de texto<br><br>
+<b>Explicación:</b><br>
+Permite crear videos automáticamente usando descripciones textuales con AI.<br><br>
+<b>Ejemplo práctico:</b><br>
+Generar videos promocionales a partir de un guion escrito.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud AI Text-to-Video
+`
+}
+// BLOQUE 6: Preguntas 81–90
+,
+{
+pregunta_en:"81. What is Cloud Logging?",
+pregunta_es:"81. ¿Qué es Cloud Logging?",
+pronunciacion:"klaud log-ing?",
+opciones:[
+{en:"Centralized logging service for GCP resources", es:"Servicio centralizado de logs para recursos de GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Centralized logging service for GCP resources<br>
+Servicio centralizado de logs para recursos de GCP<br><br>
+<b>Explicación:</b><br>
+Permite almacenar, consultar y analizar registros de aplicaciones y servicios en GCP.<br><br>
+<b>Ejemplo práctico:</b><br>
+Revisar logs de errores y rendimiento de instancias de Compute Engine.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Logging
+`
+},
+{
+pregunta_en:"82. What is Cloud Monitoring?",
+pregunta_es:"82. ¿Qué es Cloud Monitoring?",
+pronunciacion:"klaud mon-i-tor-ing?",
+opciones:[
+{en:"Service to monitor the performance of applications and infrastructure", es:"Servicio para monitorear el rendimiento de aplicaciones e infraestructura"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to monitor the performance of applications and infrastructure<br>
+Servicio para monitorear el rendimiento de aplicaciones e infraestructura<br><br>
+<b>Explicación:</b><br>
+Proporciona métricas, dashboards y alertas para servicios en la nube.<br><br>
+<b>Ejemplo práctico:</b><br>
+Configurar alertas si una VM excede uso de CPU o memoria.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Monitoring
+`
+},
+{
+pregunta_en:"83. What is Cloud Trace?",
+pregunta_es:"83. ¿Qué es Cloud Trace?",
+pronunciacion:"klaud treis?",
+opciones:[
+{en:"Distributed tracing system to analyze application latency", es:"Sistema de trazado distribuido para analizar la latencia de aplicaciones"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Distributed tracing system to analyze application latency<br>
+Sistema de trazado distribuido para analizar la latencia de aplicaciones<br><br>
+<b>Explicación:</b><br>
+Permite identificar cuellos de botella en aplicaciones distribuidas.<br><br>
+<b>Ejemplo práctico:</b><br>
+Rastrear la latencia de una solicitud que atraviesa múltiples microservicios.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Trace
+`
+},
+{
+pregunta_en:"84. What is Cloud Debugger?",
+pregunta_es:"84. ¿Qué es Cloud Debugger?",
+pronunciacion:"klaud di-bager?",
+opciones:[
+{en:"Tool to inspect running applications without stopping them", es:"Herramienta para inspeccionar aplicaciones en ejecución sin detenerlas"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Tool to inspect running applications without stopping them<br>
+Herramienta para inspeccionar aplicaciones en ejecución sin detenerlas<br><br>
+<b>Explicación:</b><br>
+Permite depurar errores en producción sin interrumpir la operación.<br><br>
+<b>Ejemplo práctico:</b><br>
+Ver variables y estados de una aplicación desplegada en GKE.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Debugger
+`
+},
+{
+pregunta_en:"85. What is Cloud Profiler?",
+pregunta_es:"85. ¿Qué es Cloud Profiler?",
+pronunciacion:"klaud pro-filer?",
+opciones:[
+{en:"Continuous performance profiling of applications", es:"Perfilado continuo de rendimiento de aplicaciones"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Messaging service", es:"Servicio de mensajería"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Continuous performance profiling of applications<br>
+Perfilado continuo de rendimiento de aplicaciones<br><br>
+<b>Explicación:</b><br>
+Detecta funciones que consumen muchos recursos para optimizar la eficiencia.<br><br>
+<b>Ejemplo práctico:</b><br>
+Monitorear el uso de CPU y memoria de un microservicio crítico.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Profiler
+`
+},
+{
+pregunta_en:"86. What is Cloud Identity & Access Management (IAM)?",
+pregunta_es:"86. ¿Qué es Cloud Identity & Access Management (IAM)?",
+pronunciacion:"klaud ai-den-ti-ti and aks-es man-idj-ment?",
+opciones:[
+{en:"Service to manage access permissions to GCP resources", es:"Servicio para gestionar permisos de acceso a recursos de GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to manage access permissions to GCP resources<br>
+Servicio para gestionar permisos de acceso a recursos de GCP<br><br>
+<b>Explicación:</b><br>
+IAM permite asignar roles y políticas a usuarios, grupos y servicios.<br><br>
+<b>Ejemplo práctico:</b><br>
+Dar permisos de solo lectura a un equipo de analistas sobre BigQuery.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud IAM
+`
+},
+{
+pregunta_en:"87. What is Cloud Resource Manager?",
+pregunta_es:"87. ¿Qué es Cloud Resource Manager?",
+pronunciacion:"klaud ri-sors man-i-jer?",
+opciones:[
+{en:"Service to organize and manage GCP resources hierarchically", es:"Servicio para organizar y gestionar recursos de GCP jerárquicamente"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to organize and manage GCP resources hierarchically<br>
+Servicio para organizar y gestionar recursos de GCP jerárquicamente<br><br>
+<b>Explicación:</b><br>
+Permite agrupar proyectos, carpetas y organizaciones para administrar permisos y facturación.<br><br>
+<b>Ejemplo práctico:</b><br>
+Crear carpetas por departamento y asignar políticas de IAM específicas.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Resource Manager
+`
+},
+{
+pregunta_en:"88. What is Cloud Billing?",
+pregunta_es:"88. ¿Qué es Cloud Billing?",
+pronunciacion:"klaud bi-ling?",
+opciones:[
+{en:"Service to manage billing accounts and track GCP usage", es:"Servicio para gestionar cuentas de facturación y seguimiento del uso de GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to manage billing accounts and track GCP usage<br>
+Servicio para gestionar cuentas de facturación y seguimiento del uso de GCP<br><br>
+<b>Explicación:</b><br>
+Permite monitorear costos, crear presupuestos y generar reportes de gasto.<br><br>
+<b>Ejemplo práctico:</b><br>
+Configurar alertas si el consumo mensual de BigQuery excede un límite.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Billing
+`
+},
+{
+pregunta_en:"89. What is Cloud Security Command Center?",
+pregunta_es:"89. ¿Qué es Cloud Security Command Center?",
+pronunciacion:"klaud se-kur-i-ti com-mand sen-ter?",
+opciones:[
+{en:"Centralized security and risk management platform for GCP", es:"Plataforma centralizada de seguridad y gestión de riesgos para GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Centralized security and risk management platform for GCP<br>
+Plataforma centralizada de seguridad y gestión de riesgos para GCP<br><br>
+<b>Explicación:</b><br>
+Permite detectar vulnerabilidades y amenazas en los recursos de GCP.<br><br>
+<b>Ejemplo práctico:</b><br>
+Revisar reportes de seguridad para identificar configuraciones inseguras.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Security Command Center
+`
+},
+{
+pregunta_en:"90. What is Cloud Key Management Service (KMS)?",
+pregunta_es:"90. ¿Qué es Cloud Key Management Service (KMS)?",
+pronunciacion:"klaud ki-man-age-ment ser-vis?",
+opciones:[
+{en:"Service to manage encryption keys for GCP resources", es:"Servicio para gestionar llaves de cifrado de recursos de GCP"},
+{en:"Database engine", es:"Motor de base de datos"},
+{en:"Serverless compute service", es:"Servicio de cómputo sin servidor"},
+{en:"Messaging service", es:"Servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Service to manage encryption keys for GCP resources<br>
+Servicio para gestionar llaves de cifrado de recursos de GCP<br><br>
+<b>Explicación:</b><br>
+KMS permite crear, almacenar y rotar llaves de cifrado de manera segura.<br><br>
+<b>Ejemplo práctico:</b><br>
+Cifrar datos sensibles en Cloud Storage o BigQuery.<br><br>
+<b>Herramienta GCP:</b><br>
+Cloud Key Management Service (KMS)
+`
+}
+
+
+];
+
+let questions = JSON.parse(JSON.stringify(originalQuestions));
+let currentIndex = 0;
+let correctCount = 0;
+let incorrectCount = 0;
+let incorrectList = []; 
+let answeredQuestions = new Set(); // para bloquear opciones ya contestadas
+
+// Mostrar pregunta actual
+function showQuestion() {
+    const q = questions[currentIndex];
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = `<b>${q.pregunta_en}</b><br><i>${q.pregunta_es}</i><br><small>Pronunciación: ${q.pronunciacion}</small><div id="options"></div>`;
+    const optionsDiv = document.getElementById("options");
+    q.opciones.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `${opt.en} / ${opt.es}`;
+        btn.onclick = () => checkAnswer(i, btn, currentIndex);
+        if (answeredQuestions.has(currentIndex)) btn.disabled = true; // deshabilitar si ya contestada
+        optionsDiv.appendChild(btn);
+    });
+}
+
+// Verificar respuesta
+function checkAnswer(selectedIndex, btn, index) {
+    if (answeredQuestions.has(index)) {
+        alert("Ya has respondido esta pregunta. Presiona 'Reiniciar' para comenzar nuevamente.");
+        return;
+    }
+
+    const q = questions[index];
+    if (selectedIndex === q.correcta) {
+        correctCount++;
+        btn.classList.add("correct");
+    } else {
+        incorrectCount++;
+        btn.classList.add("incorrect");
+        if (!incorrectList.includes(q)) incorrectList.push(q);
+    }
+    answeredQuestions.add(index); // marcar como respondida
+    updateScore();
+
+    let expDiv = document.createElement("div");
+    expDiv.className = "explanation";
+    expDiv.innerHTML = q.explicacion;
+    btn.parentElement.appendChild(expDiv);
+
+    let buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => b.disabled = true);
+}
+
+// Actualizar contador y porcentajes
+function updateScore() {
+    const total = correctCount + incorrectCount;
+    const percentCorrect = total === 0 ? 0 : ((correctCount / total) * 100).toFixed(2);
+    const percentIncorrect = total === 0 ? 0 : ((incorrectCount / total) * 100).toFixed(2);
+
+    document.getElementById("correct").innerText = correctCount;
+    document.getElementById("incorrect").innerText = incorrectCount;
+    document.getElementById("percent-correct").innerText = percentCorrect + "%";
+    document.getElementById("percent-incorrect").innerText = percentIncorrect + "%";
+}
+
+// Botones navegación
+function nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        showQuestion();
+    } else {
+        alert("No hay más preguntas. Presiona 'Reiniciar' para comenzar nuevamente.");
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+    } else {
+        alert("Esta es la primera pregunta.");
+    }
+}
+
+// Reiniciar examen
+function restartQuiz() {
+    correctCount = 0;
+    incorrectCount = 0;
+    currentIndex = 0;
+    incorrectList = [];
+    answeredQuestions.clear();
+    showQuestion();
+    updateScore();
+    document.getElementById("incorrect-questions").style.display = "none";
+}
+
+// Mostrar preguntas incorrectas
+function showIncorrectQuestions() {
+    const div = document.getElementById("incorrect-questions");
+    if (incorrectList.length === 0) {
+        div.innerHTML = "<b>No hay preguntas incorrectas hasta ahora.</b>";
+    } else {
+        div.innerHTML = "<h3>Preguntas incorrectas:</h3>";
+        incorrectList.forEach((q) => {
+            div.innerHTML += `<div style="margin-bottom:15px;"><b>${q.pregunta_en}</b><br><i>${q.pregunta_es}</i><br>${q.explicacion}</div>`;
+        });
+    }
+    div.style.display = "block";
+    div.scrollIntoView({ behavior: "smooth" });
+}
+
+// Inicializar
+showQuestion();
+updateScore();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,3858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen GCP Leader - DOC.</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+h1 { text-align: center; margin-bottom: 20px; }
+
+#score-container {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+#score-container span.incorrect { color: red; font-weight: bold; }
+#score-container button { padding: 6px 12px; cursor: pointer; border-radius: 5px; border: none; background:#1976d2; color:white; }
+#score-container button:hover { background:#0d47a1; }
+
+#controls {
+    text-align: center;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    padding: 10px;
+    border-radius: 8px;
+    background: #fff;
+}
+#controls button { padding: 10px 15px; margin: 5px; cursor: pointer; border-radius: 5px; border: none; }
+#controls button:hover { opacity: 0.9; }
+
+#quiz { 
+    background: #fff; 
+    padding: 20px; 
+    border-radius: 8px; 
+    margin-bottom: 20px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.option-btn { display: block; width: 100%; margin: 5px 0; background: #eee; border: 1px solid #ccc; text-align: left; }
+.option-btn.correct { background: #c8e6c9; }
+.option-btn.incorrect { background: #ffcdd2; }
+
+.explanation { margin-top: 10px; background: #e3f2fd; padding: 10px; border-radius: 5px; }
+
+#incorrect-questions { 
+    background: #fff; 
+    padding: 15px; 
+    border-radius: 8px; 
+    margin-top: 20px; 
+    display: none; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+<body>
+
+<h1>Examen GCP Leader - D.O.C</h1>
+
+<div id="score-container">
+    <div>
+        Correctas: <span id="correct">0</span> | 
+        Incorrectas: <span id="incorrect" class="incorrect">0</span> | 
+        % Correcto: <span id="percent-correct">0%</span> | 
+        % Incorrecto: <span id="percent-incorrect">0%</span>
+    </div>
+    <button onclick="showIncorrectQuestions()">Ver preguntas incorrectas</button>
+</div>
+
+<div id="controls">
+    <button onclick="prevQuestion()">Anterior</button>
+    <button onclick="nextQuestion()">Siguiente</button>
+    <button onclick="restartQuiz()">Reiniciar</button>
+</div>
+
+<div id="quiz"></div>
+
+<div id="incorrect-questions"></div>
+
+<script>
+// --- Preguntas de ejemplo ---
+const originalQuestions = [
+
+
+{
+pregunta_en:"1. What is Cloud Storage in Google Cloud Platform? \"Compute & Storage\".",
+pregunta_es:"1. ¿Qué es Cloud Storage en Google Cloud Platform? \"Compute & Storage\".",
+pronunciacion:"klawd stórij",
+opciones:[
+    {en:"A service to store and retrieve data in the cloud", es:"Un servicio para almacenar y recuperar datos en la nube"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A networking service for private connections", es:"Un servicio de red para conexiones privadas"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to store and retrieve data in the cloud<br>
+Un servicio para almacenar y recuperar datos en la nube<br><br>
+
+<b>Explicación:</b><br>
+Cloud Storage es un servicio de almacenamiento en la nube que permite guardar datos, archivos o copias de seguridad en servidores remotos gestionados por Google Cloud. Ofrece escalabilidad y flexibilidad, eliminando la necesidad de mantener infraestructura física propia.<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Los datos se almacenan en servidores físicos o máquinas virtuales en centros de datos de Google Cloud.<br>
+- <b>Tipos de almacenamiento:</b> Público, Privado, Híbrido.<br>
+- <b>Ventajas:</b> Escalabilidad, accesibilidad, seguridad.<br>
+- <b>Casos de uso:</b> Archivos, bases de datos, multimedia, Data Lakes para AI.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Storage
+`
+},
+{
+pregunta_en:"2. What is Google Compute Engine (GCE)? \"Compute & Storage\".",
+pregunta_es:"2. ¿Qué es Google Compute Engine (GCE)? \"Compute & Storage\".",
+pronunciacion:"gú-gol kom-piut er-dchín",
+opciones:[
+    {en:"A service that provides virtual machines on demand", es:"Un servicio que proporciona máquinas virtuales bajo demanda"},
+    {en:"A serverless database service", es:"Un servicio de base de datos sin servidor"},
+    {en:"A container orchestration platform", es:"Una plataforma de orquestación de contenedores"},
+    {en:"A cloud networking service", es:"Un servicio de redes en la nube"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service that provides virtual machines on demand<br>
+Un servicio que proporciona máquinas virtuales bajo demanda<br><br>
+
+<b>Explicación:</b><br>
+Google Compute Engine permite crear y administrar máquinas virtuales (VMs) en la infraestructura de Google Cloud. Los usuarios pueden seleccionar CPU, memoria, discos y sistemas operativos según sus necesidades.<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Las VMs se ejecutan en servidores físicos de Google Cloud y se pueden iniciar, detener y escalar según demanda.<br>
+- <b>Tipos:</b> Estándar, de alta memoria, de alta CPU, preemptible (bajo costo temporal).<br>
+- <b>Ventajas:</b> Escalabilidad, personalización, integración con otros servicios GCP.<br>
+- <b>Casos de uso:</b> Aplicaciones empresariales, procesamiento batch, servidores web, entornos de prueba.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Compute Engine (GCE)
+`
+},
+{
+pregunta_en:"3. What is the difference between Persistent Disk and Local SSD in GCE? \"Compute & Storage\".",
+pregunta_es:"3. ¿Cuál es la diferencia entre Persistent Disk y Local SSD en GCE? \"Compute & Storage\".",
+pronunciacion:"pér-sis-tent disk / ló-cal es-és-dé",
+opciones:[
+    {en:"Persistent Disk is durable and network-attached; Local SSD is faster but ephemeral", es:"Persistent Disk es duradero y se conecta por red; Local SSD es más rápido pero efímero"},
+    {en:"Persistent Disk is for temporary storage; Local SSD is for backups", es:"Persistent Disk es para almacenamiento temporal; Local SSD para copias de seguridad"},
+    {en:"Both are the same but in different regions", es:"Ambos son iguales pero en distintas regiones"},
+    {en:"Local SSD is network-attached; Persistent Disk is local to VM", es:"Local SSD se conecta por red; Persistent Disk es local a la VM"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Persistent Disk is durable and network-attached; Local SSD is faster but ephemeral<br>
+Persistent Disk es duradero y se conecta por red; Local SSD es más rápido pero efímero<br><br>
+
+<b>Explicación:</b><br>
+Persistent Disk ofrece almacenamiento duradero y seguro que persiste más allá del ciclo de vida de la VM. Local SSD ofrece almacenamiento de alta velocidad, pero los datos se pierden al detener la VM.<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Persistent Disk usa la red de Google Cloud para conectarse a VMs; Local SSD se conecta directamente a la VM.<br>
+- <b>Tipos:</b> SSD y HDD para Persistent Disk; NVMe para Local SSD.<br>
+- <b>Ventajas:</b> Persistent Disk: durabilidad y snapshots; Local SSD: baja latencia y alto rendimiento.<br>
+- <b>Casos de uso:</b> Persistent Disk: bases de datos, almacenamiento de aplicaciones; Local SSD: procesamiento de datos intensivo, caching.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Compute Engine (GCE)
+`
+},
+{
+pregunta_en:"4. What is Cloud Functions in GCP? \"Compute & Storage\".",
+pregunta_es:"4. ¿Qué es Cloud Functions en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd fánk-shons",
+opciones:[
+    {en:"A serverless environment to run event-driven code", es:"Un entorno sin servidor para ejecutar código basado en eventos"},
+    {en:"A managed relational database", es:"Una base de datos relacional gestionada"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A networking monitoring tool", es:"Una herramienta de monitoreo de redes"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A serverless environment to run event-driven code<br>
+Un entorno sin servidor para ejecutar código basado en eventos<br><br>
+
+<b>Explicación:</b><br>
+Cloud Functions es un servicio de computación "serverless" (sin servidor) en GCP que permite ejecutar código pequeño y específico en respuesta a eventos (HTTP, cambios en bases de datos, archivos en Cloud Storage) sin necesidad de gestionar servidores. Escala automáticamente, es ideal para microservicios y solo se paga por el tiempo de ejecución.<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Características y Beneficios Clave:</b><br>
+- <b>Sin Servidores (Serverless):</b> Google gestiona toda la infraestructura, sistemas operativos y contenedores.<br>
+- <b>Basado en Eventos:</b> Funciones activadas automáticamente por:
+&nbsp;&nbsp;• Llamadas HTTP (APIs)<br>
+&nbsp;&nbsp;• Cambios en Firebase o Firestore<br>
+&nbsp;&nbsp;• Archivos subidos a Cloud Storage<br>
+- <b>Escalado Automático:</b> Ajuste dinámico según volumen de tráfico.<br>
+- <b>Pago por Uso:</b> Solo se paga mientras la función se ejecuta.<br>
+- <b>Lenguajes Soportados:</b> Node.js, Python, Go, Java, .NET, Ruby, PHP.<br>
+- <b>Uso en la nube:</b> APIs, procesamiento de datos en tiempo real (ETL), automatización, webhooks.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Functions
+`
+},
+{
+pregunta_en:"5. What is Cloud Run in GCP? \"Compute & Storage\".",
+pregunta_es:"5. ¿Qué es Cloud Run en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd ran",
+opciones:[
+    {en:"A serverless platform for running containers", es:"Una plataforma sin servidor para ejecutar contenedores"},
+    {en:"A data warehousing solution", es:"Una solución de almacenamiento de datos"},
+    {en:"A virtual machine orchestration service", es:"Un servicio de orquestación de máquinas virtuales"},
+    {en:"A cloud-based networking service", es:"Un servicio de redes en la nube"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A serverless platform for running containers<br>
+Una plataforma sin servidor para ejecutar contenedores<br><br>
+
+<b>Explicación:</b><br>
+Cloud Run permite desplegar contenedores Docker en un entorno serverless, gestionando automáticamente la infraestructura y escalado según la demanda.<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Los contenedores se ejecutan en contenedores aislados gestionados por GCP, escalando automáticamente.<br>
+- <b>Tipos:</b> Cloud Run fully managed, Cloud Run on GKE.<br>
+- <b>Ventajas:</b> Sin administración de servidores, escalabilidad automática, integración con CI/CD.<br>
+- <b>Casos de uso:</b> Microservicios, APIs, procesamiento de eventos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Run
+`
+}
+,
+
+{
+pregunta_en:"6. What is App Engine in GCP? \"Compute & Storage\".",
+pregunta_es:"6. ¿Qué es App Engine en GCP? \"Compute & Storage\".",
+pronunciacion:"ap en-jin",
+opciones:[
+    {en:"A platform to build and deploy applications without managing servers", es:"Una plataforma para construir y desplegar aplicaciones sin gestionar servidores"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A cloud networking service", es:"Un servicio de redes en la nube"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A platform to build and deploy applications without managing servers<br>
+Una plataforma para construir y desplegar aplicaciones sin gestionar servidores<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+App Engine permite a los desarrolladores enfocarse únicamente en el código, mientras Google gestiona la infraestructura, escalado automático, balanceo de carga y seguridad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Las aplicaciones se despliegan en entornos gestionados, ajustando automáticamente la capacidad según la demanda.<br>
+- <b>Tipos de entorno:</b> Estándar (sandbox), Flexible (Docker y VMs).<br>
+- <b>Ventajas:</b> Escalabilidad automática, integración con otros servicios GCP, gestión simplificada.<br>
+- <b>Casos de uso:</b> Web apps, APIs, backend de móviles.<br><br>
+
+<b>Herramienta GCP:</b><br>
+App Engine
+`
+},
+{
+pregunta_en:"7. What is Cloud SQL in GCP? \"Compute & Storage\".",
+pregunta_es:"7. ¿Qué es Cloud SQL en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd es-ki-el",
+opciones:[
+    {en:"A fully-managed relational database service", es:"Un servicio de base de datos relacional totalmente gestionado"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A container orchestration platform", es:"Una plataforma de orquestación de contenedores"},
+    {en:"A networking monitoring tool", es:"Una herramienta de monitoreo de redes"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed relational database service<br>
+Un servicio de base de datos relacional totalmente gestionado<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud SQL permite crear bases de datos MySQL, PostgreSQL o SQL Server sin gestionar la infraestructura subyacente. Ofrece backups automáticos, alta disponibilidad y escalado vertical.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Google gestiona hardware, parches de seguridad y replicación.<br>
+- <b>Ventajas:</b> Alta disponibilidad, seguridad, integraciones con GCP.<br>
+- <b>Casos de uso:</b> Aplicaciones web, ERP, CRM, backend de apps.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud SQL
+`
+},
+{
+pregunta_en:"8. What is Firestore in GCP? \"Compute & Storage\".",
+pregunta_es:"8. ¿Qué es Firestore en GCP? \"Compute & Storage\".",
+pronunciacion:"fai-ér-stor",
+opciones:[
+    {en:"A NoSQL document database service", es:"Un servicio de base de datos documental NoSQL"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A NoSQL document database service<br>
+Un servicio de base de datos documental NoSQL<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Firestore es una base de datos NoSQL orientada a documentos, totalmente gestionada, con sincronización en tiempo real y escalabilidad automática. Ideal para aplicaciones móviles y web.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Datos estructurados en documentos y colecciones, replicados globalmente.<br>
+- <b>Ventajas:</b> Sin administración de infraestructura, sincronización en tiempo real, alta disponibilidad.<br>
+- <b>Casos de uso:</b> Apps móviles, chat en tiempo real, sistemas de colaboración.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Firestore
+`
+},
+{
+pregunta_en:"9. What is Bigtable in GCP? \"Compute & Storage\".",
+pregunta_es:"9. ¿Qué es Bigtable en GCP? \"Compute & Storage\".",
+pronunciacion:"big-té-bol",
+opciones:[
+    {en:"A NoSQL wide-column database for large-scale workloads", es:"Una base de datos NoSQL de columnas anchas para cargas de trabajo a gran escala"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A serverless container service", es:"Un servicio de contenedores sin servidor"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A NoSQL wide-column database for large-scale workloads<br>
+Una base de datos NoSQL de columnas anchas para cargas de trabajo a gran escala<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Bigtable es una base de datos NoSQL optimizada para almacenamiento y análisis de grandes volúmenes de datos. Es escalable, de baja latencia y totalmente gestionada.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Estructura de filas y columnas, almacenamiento distribuido en clusters.<br>
+- <b>Ventajas:</b> Escalabilidad masiva, alta disponibilidad, integración con BigQuery y Dataflow.<br>
+- <b>Casos de uso:</b> IoT, análisis de tiempo real, series temporales, Data Lakes.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Bigtable
+`
+},
+{
+pregunta_en:"10. What is Filestore in GCP? \"Compute & Storage\".",
+pregunta_es:"10. ¿Qué es Filestore en GCP? \"Compute & Storage\".",
+pronunciacion:"fai-lstor",
+opciones:[
+    {en:"A managed file storage service for applications", es:"Un servicio de almacenamiento de archivos gestionado para aplicaciones"},
+    {en:"A NoSQL database", es:"Una base de datos NoSQL"},
+    {en:"A serverless computing platform", es:"Una plataforma de computación sin servidor"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed file storage service for applications<br>
+Un servicio de almacenamiento de archivos gestionado para aplicaciones<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Filestore proporciona almacenamiento de archivos gestionado, compatible con NFS, ideal para aplicaciones que requieren sistemas de archivos compartidos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Los archivos se almacenan en unidades de alta disponibilidad y bajo latencia.<br>
+- <b>Ventajas:</b> Integración con Compute Engine y GKE, escalabilidad y seguridad.<br>
+- <b>Casos de uso:</b> Aplicaciones empresariales, CMS, entornos de desarrollo y testing.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Filestore
+`
+},
+{
+pregunta_en:"11. What is Cloud Memorystore in GCP? \"Compute & Storage\".",
+pregunta_es:"11. ¿Qué es Cloud Memorystore en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd mém-o-ris-tor",
+opciones:[
+    {en:"A fully-managed in-memory data store service", es:"Un servicio de almacenamiento de datos en memoria totalmente gestionado"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A managed relational database", es:"Una base de datos relacional gestionada"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed in-memory data store service<br>
+Un servicio de almacenamiento de datos en memoria totalmente gestionado<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Memorystore ofrece Redis o Memcached como servicio gestionado. Es ideal para caching, sesiones de usuario y mejora de rendimiento de aplicaciones.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Datos almacenados en memoria RAM con replicación opcional.<br>
+- <b>Ventajas:</b> Baja latencia, escalabilidad, alta disponibilidad.<br>
+- <b>Casos de uso:</b> Caching, sesiones, ranking, colas de trabajo.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Memorystore
+`
+},
+{
+pregunta_en:"12. What is Cloud Datastore in GCP? \"Compute & Storage\".",
+pregunta_es:"12. ¿Qué es Cloud Datastore en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd dē-tā-stor",
+opciones:[
+    {en:"A NoSQL document database service", es:"Un servicio de base de datos documental NoSQL"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A NoSQL document database service<br>
+Un servicio de base de datos documental NoSQL<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Datastore es una base de datos NoSQL escalable y completamente gestionada para aplicaciones web y móviles, con consultas ACID limitadas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Almacenamiento de datos en documentos y colecciones con replicación automática.<br>
+- <b>Ventajas:</b> Escalabilidad, integridad de datos, gestión simplificada.<br>
+- <b>Casos de uso:</b> Apps móviles, juegos en línea, sistemas de backend.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Datastore
+`
+},
+{
+pregunta_en:"13. What is Cloud Storage for Firebase? \"Compute & Storage\".",
+pregunta_es:"13. ¿Qué es Cloud Storage for Firebase? \"Compute & Storage\".",
+pronunciacion:"klawd stórij for fai-er-béis",
+opciones:[
+    {en:"A service for storing user-generated content like images and videos", es:"Un servicio para almacenar contenido generado por usuarios como imágenes y videos"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service for storing user-generated content like images and videos<br>
+Un servicio para almacenar contenido generado por usuarios como imágenes y videos<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Storage for Firebase combina Cloud Storage y la integración con Firebase, permitiendo almacenar y servir contenido multimedia de forma segura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Almacenamiento en buckets con reglas de seguridad basadas en Firebase Authentication.<br>
+- <b>Ventajas:</b> Seguridad, escalabilidad, integración con apps móviles.<br>
+- <b>Casos de uso:</b> Almacenamiento de fotos, videos, archivos de usuarios en apps móviles.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Storage for Firebase
+`
+},
+{
+pregunta_en:"14. What is Cloud Backup and DR in GCP? \"Compute & Storage\".",
+pregunta_es:"14. ¿Qué es Cloud Backup and DR en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd back-up and di-ar",
+opciones:[
+    {en:"A managed service for backup and disaster recovery", es:"Un servicio gestionado para copias de seguridad y recuperación ante desastres"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service for backup and disaster recovery<br>
+Un servicio gestionado para copias de seguridad y recuperación ante desastres<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Backup and DR permite proteger datos y aplicaciones con copias de seguridad automatizadas y planes de recuperación ante desastres.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Backups en la nube con replicación y restauración sencilla.<br>
+- <b>Ventajas:</b> Seguridad, continuidad de negocio, escalabilidad.<br>
+- <b>Casos de uso:</b> Copias de seguridad empresariales, recuperación ante fallos, migraciones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Backup and DR
+`
+},
+{
+pregunta_en:"15. What is Google Kubernetes Engine (GKE)? \"Compute & Storage\".",
+pregunta_es:"15. ¿Qué es Google Kubernetes Engine (GKE)? \"Compute & Storage\".",
+pronunciacion:"gú-gol kù-ber-né-tes en-jin",
+opciones:[
+    {en:"A managed Kubernetes service for container orchestration", es:"Un servicio gestionado de Kubernetes para orquestación de contenedores"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A relational database", es:"Una base de datos relacional"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed Kubernetes service for container orchestration<br>
+Un servicio gestionado de Kubernetes para orquestación de contenedores<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+GKE permite desplegar, administrar y escalar contenedores Docker mediante Kubernetes, gestionando el control plane y la infraestructura subyacente.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Clusters de nodos gestionados, con autoscaling y actualización automática.<br>
+- <b>Ventajas:</b> Simplifica la orquestación, integración con CI/CD, escalabilidad.<br>
+- <b>Casos de uso:</b> Microservicios, aplicaciones contenedorizadas, pipelines de desarrollo.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Kubernetes Engine (GKE)
+`
+},
+{
+pregunta_en:"16. What is Anthos in GCP? \"Compute & Storage\".",
+pregunta_es:"16. ¿Qué es Anthos en GCP? \"Compute & Storage\".",
+pronunciacion:"án-thos",
+opciones:[
+    {en:"A platform to manage hybrid and multi-cloud Kubernetes environments", es:"Una plataforma para gestionar entornos Kubernetes híbridos y multi-nube"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A platform to manage hybrid and multi-cloud Kubernetes environments<br>
+Una plataforma para gestionar entornos Kubernetes híbridos y multi-nube<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Anthos permite gestionar clústers de Kubernetes en GCP y en otras nubes, unificando políticas, seguridad y monitoreo.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Control centralizado de clústers y servicios desplegados.<br>
+- <b>Ventajas:</b> Gestión híbrida, seguridad consistente, integración multi-nube.<br>
+- <b>Casos de uso:</b> Empresas con infraestructuras híbridas, migración de aplicaciones, DevOps multi-nube.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Anthos
+`
+},
+{
+pregunta_en:"17. What is Cloud VMware Engine in GCP? \"Compute & Storage\".",
+pregunta_es:"17. ¿Qué es Cloud VMware Engine en GCP? \"Compute & Storage\".",
+pronunciacion:"klawd v-m-wér en-jin",
+opciones:[
+    {en:"A service to run VMware workloads natively on GCP", es:"Un servicio para ejecutar cargas de trabajo VMware de forma nativa en GCP"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A relational database service", es:"Un servicio de base de datos relacional"},
+    {en:"A Kubernetes management tool", es:"Una herramienta de gestión de Kubernetes"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to run VMware workloads natively on GCP<br>
+Un servicio para ejecutar cargas de trabajo VMware de forma nativa en GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud VMware Engine permite migrar y ejecutar entornos VMware en Google Cloud sin cambios, ofreciendo compatibilidad completa con vSphere, vSAN y NSX.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Clústers VMware gestionados, replicación y networking integrado.<br>
+- <b>Ventajas:</b> Migración simplificada, continuidad del negocio, escalabilidad.<br>
+- <b>Casos de uso:</b> Modernización de data centers, DR, entornos híbridos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VMware Engine
+`
+},
+{
+pregunta_en:"18. What is Sole-tenant Nodes in GCP? \"Compute & Storage\".",
+pregunta_es:"18. ¿Qué son los Sole-tenant Nodes en GCP? \"Compute & Storage\".",
+pronunciacion:"sohl té-nant nods",
+opciones:[
+    {en:"Physical Compute Engine servers dedicated to a single customer", es:"Servidores físicos de Compute Engine dedicados a un solo cliente"},
+    {en:"Shared virtual machines", es:"Máquinas virtuales compartidas"},
+    {en:"Serverless compute instances", es:"Instancias de cómputo sin servidor"},
+    {en:"Managed container nodes", es:"Nodos de contenedores gestionados"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Physical Compute Engine servers dedicated to a single customer<br>
+Servidores físicos de Compute Engine dedicados a un solo cliente<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Sole-tenant Nodes permiten que los clientes tengan servidores físicos completos para sus VMs, útil para requisitos de cumplimiento, licencias o rendimiento específico.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Las VMs se ejecutan en hardware dedicado, aisladas de otros clientes.<br>
+- <b>Ventajas:</b> Cumplimiento, rendimiento predecible, control de hardware.<br>
+- <b>Casos de uso:</b> Licenciamiento de software, aplicaciones sensibles, entornos de cumplimiento.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Compute Engine Sole-tenant Nodes
+`
+},
+{
+pregunta_en:"19. What is Preemptible VM in GCP? \"Compute & Storage\".",
+pregunta_es:"19. ¿Qué es una Preemptible VM en GCP? \"Compute & Storage\".",
+pronunciacion:"pri-emp-ti-ble vi-em",
+opciones:[
+    {en:"A low-cost VM that may be terminated by GCP at any time", es:"Una VM de bajo costo que GCP puede terminar en cualquier momento"},
+    {en:"A standard VM", es:"Una VM estándar"},
+    {en:"A serverless compute instance", es:"Una instancia de cómputo sin servidor"},
+    {en:"A managed container node", es:"Un nodo de contenedor gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A low-cost VM that may be terminated by GCP at any time<br>
+Una VM de bajo costo que GCP puede terminar en cualquier momento<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Las Preemptible VMs permiten ejecutar cargas de trabajo temporales o tolerantes a fallos a un costo reducido, con la posibilidad de ser terminadas por GCP en cualquier momento.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> VMs estándar pero con precio reducido y vida limitada.<br>
+- <b>Ventajas:</b> Costo muy bajo, ideal para procesamiento batch y pruebas.<br>
+- <b>Casos de uso:</b> Big Data, procesamiento paralelo, entornos de testing.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Compute Engine
+`
+},
+{
+pregunta_en:"20. What is GPUs and TPUs in GCP? \"Compute & Storage\".",
+pregunta_es:"20. ¿Qué son GPUs y TPUs en GCP? \"Compute & Storage\".",
+pronunciacion:"ji-pi-ju / ti-pi-ju",
+opciones:[
+    {en:"Specialized processors for acceleration of computation", es:"Procesadores especializados para acelerar cómputos"},
+    {en:"Standard CPUs", es:"CPUs estándar"},
+    {en:"Managed database processors", es:"Procesadores de bases de datos gestionadas"},
+    {en:"Networking processors", es:"Procesadores de redes"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Specialized processors for acceleration of computation<br>
+Procesadores especializados para acelerar cómputos<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+GPUs y TPUs son unidades de procesamiento especializadas disponibles en GCP para acelerar tareas de cómputo intensivo, como machine learning, gráficos y simulaciones.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> GPUs (NVIDIA) para cómputo general y gráficos; TPUs para machine learning y redes neuronales.<br>
+- <b>Ventajas:</b> Rendimiento superior, reducción de tiempos de entrenamiento, escalabilidad.<br>
+- <b>Casos de uso:</b> Deep learning, simulaciones, rendering de gráficos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Compute Engine / Cloud TPUs
+`
+}
+,
+
+
+{
+pregunta_en:"21. What is Virtual Private Cloud (VPC) in GCP? \"Networking & Security\".",
+pregunta_es:"21. ¿Qué es Virtual Private Cloud (VPC) en GCP? \"Networking & Security\".",
+pronunciacion:"vír-chu-al prái-vet klawd",
+opciones:[
+    {en:"A logically isolated network in GCP", es:"Una red lógicamente aislada en GCP"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A container orchestration tool", es:"Una herramienta de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A logically isolated network in GCP<br>
+Una red lógicamente aislada en GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+VPC permite crear redes privadas virtuales aisladas dentro de Google Cloud, controlando subredes, rangos de IP, firewalls y rutas de tráfico.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Las VPCs se componen de subredes regionales y se conectan mediante gateways, VPN o Cloud Interconnect.<br>
+- <b>Ventajas:</b> Aislamiento, seguridad, control granular de tráfico.<br>
+- <b>Casos de uso:</b> Separación de entornos (producción, staging), redes híbridas, cumplimiento de normativas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Virtual Private Cloud (VPC)
+`
+},
+{
+pregunta_en:"22. What is Cloud Load Balancing in GCP? \"Networking & Security\".",
+pregunta_es:"22. ¿Qué es Cloud Load Balancing en GCP? \"Networking & Security\".",
+pronunciacion:"klawd lóad bál-an-sing",
+opciones:[
+    {en:"A fully-managed service distributing traffic across resources", es:"Un servicio totalmente gestionado que distribuye el tráfico entre recursos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed service distributing traffic across resources<br>
+Un servicio totalmente gestionado que distribuye el tráfico entre recursos<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Load Balancing distribuye automáticamente el tráfico de usuario entre múltiples instancias o regiones, optimizando disponibilidad y rendimiento.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Balanceo global o regional, incluyendo HTTP(S), TCP/SSL y UDP.<br>
+- <b>Ventajas:</b> Alta disponibilidad, escalado automático, integración con otros servicios GCP.<br>
+- <b>Casos de uso:</b> Sitios web de alto tráfico, APIs, aplicaciones distribuidas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Load Balancing
+`
+},
+{
+pregunta_en:"23. What is Cloud Armor in GCP? \"Networking & Security\".",
+pregunta_es:"23. ¿Qué es Cloud Armor en GCP? \"Networking & Security\".",
+pronunciacion:"klawd ár-mor",
+opciones:[
+    {en:"A security service for DDoS protection and WAF", es:"Un servicio de seguridad para protección contra DDoS y firewall de aplicaciones web"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration tool", es:"Una herramienta de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A security service for DDoS protection and WAF<br>
+Un servicio de seguridad para protección contra DDoS y firewall de aplicaciones web<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Armor protege aplicaciones desplegadas en GCP mediante reglas de firewall y mitigación de ataques DDoS.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Se aplican políticas de seguridad a nivel global o regional, integradas con Cloud Load Balancing.<br>
+- <b>Ventajas:</b> Protección avanzada, cumplimiento de normativas, fácil integración.<br>
+- <b>Casos de uso:</b> Aplicaciones web públicas, APIs, sitios de alto riesgo de ataques.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Armor
+`
+},
+{
+pregunta_en:"24. What is Cloud VPN in GCP? \"Networking & Security\".",
+pregunta_es:"24. ¿Qué es Cloud VPN en GCP? \"Networking & Security\".",
+pronunciacion:"klawd vi-pi-en",
+opciones:[
+    {en:"A service to securely connect on-premises networks to GCP", es:"Un servicio para conectar de manera segura redes locales con GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless container platform", es:"Una plataforma de contenedores sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to securely connect on-premises networks to GCP<br>
+Un servicio para conectar de manera segura redes locales con GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud VPN permite establecer túneles IPsec seguros entre redes on-premises y Google Cloud, garantizando confidencialidad e integridad de los datos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Túneles cifrados entre gateways de red, con autenticación y encriptación.<br>
+- <b>Ventajas:</b> Seguridad, conectividad híbrida, integración con VPC.<br>
+- <b>Casos de uso:</b> Extensión de redes corporativas, acceso seguro a recursos GCP, DR.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VPN
+`
+},
+{
+pregunta_en:"25. What is Cloud Interconnect in GCP? \"Networking & Security\".",
+pregunta_es:"25. ¿Qué es Cloud Interconnect en GCP? \"Networking & Security\".",
+pronunciacion:"klawd in-ter-kón-ekt",
+opciones:[
+    {en:"A service to connect on-premises networks to GCP with high bandwidth", es:"Un servicio para conectar redes locales a GCP con alta capacidad de ancho de banda"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to connect on-premises networks to GCP with high bandwidth<br>
+Un servicio para conectar redes locales a GCP con alta capacidad de ancho de banda<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Interconnect permite establecer conexiones físicas dedicadas o mediante partner para tráfico de datos con baja latencia y alta velocidad entre on-premises y GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Dedicated Interconnect o Partner Interconnect para enlaces privados y seguros.<br>
+- <b>Ventajas:</b> Alta disponibilidad, bajo costo por GB, mayor rendimiento que VPN.<br>
+- <b>Casos de uso:</b> Migraciones masivas de datos, replicación de bases de datos, entornos híbridos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Interconnect
+`
+}
+,
+
+{
+pregunta_en:"26. What is Cloud NAT in GCP? \"Networking & Security\".",
+pregunta_es:"26. ¿Qué es Cloud NAT en GCP? \"Networking & Security\".",
+pronunciacion:"klawd nat",
+opciones:[
+    {en:"A managed network address translation service", es:"Un servicio gestionado de traducción de direcciones de red"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed network address translation service<br>
+Un servicio gestionado de traducción de direcciones de red<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud NAT permite a las instancias de VPC privadas acceder a Internet de forma segura, sin necesidad de direcciones IP públicas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Traduce direcciones IP privadas a públicas de manera automática para tráfico saliente.<br>
+- <b>Ventajas:</b> Seguridad, escalabilidad, administración simplificada.<br>
+- <b>Casos de uso:</b> Acceso a Internet desde instancias privadas, actualizaciones de software, llamadas a APIs externas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud NAT
+`
+},
+{
+pregunta_en:"27. What is Identity-Aware Proxy (IAP) in GCP? \"Networking & Security\".",
+pregunta_es:"27. ¿Qué es Identity-Aware Proxy (IAP) en GCP? \"Networking & Security\".",
+pronunciacion:"ái-dén-ti-ti á-wer prók-si",
+opciones:[
+    {en:"A service to control access to applications based on user identity", es:"Un servicio para controlar el acceso a aplicaciones basado en la identidad del usuario"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration tool", es:"Una herramienta de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to control access to applications based on user identity<br>
+Un servicio para controlar el acceso a aplicaciones basado en la identidad del usuario<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+IAP protege aplicaciones y recursos de GCP, asegurando que solo usuarios autorizados puedan acceder según políticas definidas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Autenticación y autorización centralizadas usando Google Identity.<br>
+- <b>Ventajas:</b> Seguridad granular, acceso remoto seguro, cumplimiento.<br>
+- <b>Casos de uso:</b> Aplicaciones internas, entornos híbridos, acceso remoto seguro a APIs.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Identity-Aware Proxy (IAP)
+`
+},
+{
+pregunta_en:"28. What is Cloud DNS in GCP? \"Networking & Security\".",
+pregunta_es:"28. ¿Qué es Cloud DNS en GCP? \"Networking & Security\".",
+pronunciacion:"klawd di-en-es",
+opciones:[
+    {en:"A scalable, reliable and managed Domain Name System service", es:"Un servicio de sistema de nombres de dominio escalable, confiable y gestionado"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless computing platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A scalable, reliable and managed Domain Name System service<br>
+Un servicio de sistema de nombres de dominio escalable, confiable y gestionado<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud DNS permite gestionar dominios y registros DNS de manera rápida, confiable y con baja latencia global.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Traduce nombres de dominio a direcciones IP para recursos de GCP y externos.<br>
+- <b>Ventajas:</b> Alta disponibilidad, baja latencia, integración con VPC y Cloud Load Balancing.<br>
+- <b>Casos de uso:</b> Sitios web, APIs, aplicaciones distribuidas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud DNS
+`
+},
+{
+pregunta_en:"29. What is Cloud Security Command Center (SCC) in GCP? \"Networking & Security\".",
+pregunta_es:"29. ¿Qué es Cloud Security Command Center (SCC) en GCP? \"Networking & Security\".",
+pronunciacion:"klawd si-kú-ri-ti kó-mand sèn-ter",
+opciones:[
+    {en:"A centralized security and risk management platform", es:"Una plataforma centralizada de gestión de seguridad y riesgos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A centralized security and risk management platform<br>
+Una plataforma centralizada de gestión de seguridad y riesgos<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+SCC permite a las organizaciones identificar vulnerabilidades, amenazas y configuraciones incorrectas en sus recursos de GCP de manera centralizada.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Recolección de datos de seguridad, análisis de riesgos y alertas en tiempo real.<br>
+- <b>Ventajas:</b> Visibilidad completa, integración con otros servicios GCP, mitigación proactiva.<br>
+- <b>Casos de uso:</b> Auditorías de seguridad, cumplimiento, monitoreo continuo.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Security Command Center (SCC)
+`
+},
+{
+pregunta_en:"30. What is Cloud Key Management Service (KMS) in GCP? \"Networking & Security\".",
+pregunta_es:"30. ¿Qué es Cloud Key Management Service (KMS) en GCP? \"Networking & Security\".",
+pronunciacion:"klawd ki-man-age-ment ser-vis",
+opciones:[
+    {en:"A service to manage encryption keys for GCP resources", es:"Servicio para gestionar llaves de cifrado de recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage encryption keys for GCP resources<br>
+Servicio para gestionar llaves de cifrado de recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+KMS permite crear, almacenar y rotar llaves de cifrado de manera segura para proteger datos y aplicaciones en GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Gestión centralizada de llaves simétricas y asimétricas, integración con IAM.<br>
+- <b>Ventajas:</b> Seguridad, cumplimiento, control granular de acceso.<br>
+- <b>Casos de uso:</b> Cifrado de Cloud Storage, BigQuery, bases de datos y aplicaciones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Key Management Service (KMS)
+`
+}
+,
+
+{
+pregunta_en:"31. What is Cloud Identity in GCP? \"Networking & Security\".",
+pregunta_es:"31. ¿Qué es Cloud Identity en GCP? \"Networking & Security\".",
+pronunciacion:"klawd áy-dén-ti-ti",
+opciones:[
+    {en:"A service to manage users, groups, and devices in GCP", es:"Un servicio para gestionar usuarios, grupos y dispositivos en GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage users, groups, and devices in GCP<br>
+Un servicio para gestionar usuarios, grupos y dispositivos en GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Identity permite centralizar la administración de identidades y el acceso a recursos de Google Cloud y aplicaciones SaaS, integrando autenticación multifactor y políticas de seguridad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Gestión de cuentas, grupos, roles y políticas de acceso.<br>
+- <b>Ventajas:</b> Seguridad, simplificación de administración, integración con Google Workspace.<br>
+- <b>Casos de uso:</b> Control de acceso corporativo, gestión de dispositivos, Single Sign-On.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Identity
+`
+},
+{
+pregunta_en:"32. What is Cloud Audit Logs in GCP? \"Networking & Security\".",
+pregunta_es:"32. ¿Qué son Cloud Audit Logs en GCP? \"Networking & Security\".",
+pronunciacion:"klawd ó-dit logs",
+opciones:[
+    {en:"A service that records activity logs for GCP resources", es:"Un servicio que registra los logs de actividad de los recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service that records activity logs for GCP resources<br>
+Un servicio que registra los logs de actividad de los recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Audit Logs proporciona auditoría y visibilidad de todas las acciones realizadas sobre los recursos de Google Cloud, ayudando a cumplimiento y análisis forense.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Registra Admin Activity, Data Access y System Events.<br>
+- <b>Ventajas:</b> Monitoreo, cumplimiento, detección de anomalías.<br>
+- <b>Casos de uso:</b> Auditorías de seguridad, cumplimiento de normativas, investigación de incidentes.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Audit Logs
+`
+},
+{
+pregunta_en:"33. What is Cloud Data Loss Prevention (DLP) in GCP? \"Networking & Security\".",
+pregunta_es:"33. ¿Qué es Cloud Data Loss Prevention (DLP) en GCP? \"Networking & Security\".",
+pronunciacion:"klawd di-lós pro-tek-shon",
+opciones:[
+    {en:"A service to discover, classify and protect sensitive data", es:"Un servicio para descubrir, clasificar y proteger datos sensibles"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed container service", es:"Un servicio de contenedores gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to discover, classify and protect sensitive data<br>
+Un servicio para descubrir, clasificar y proteger datos sensibles<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud DLP permite identificar información confidencial como números de tarjeta, datos personales o credenciales, y aplicar medidas de protección como enmascarado o cifrado.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Escaneo de datos en reposo o en movimiento, clasificación automática y reglas de redacción.<br>
+- <b>Ventajas:</b> Seguridad de datos, cumplimiento normativo, automatización.<br>
+- <b>Casos de uso:</b> Protección de PII, cumplimiento de GDPR, HIPAA y PCI DSS.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Data Loss Prevention (DLP)
+`
+},
+{
+pregunta_en:"34. What is VPC Service Controls in GCP? \"Networking & Security\".",
+pregunta_es:"34. ¿Qué son VPC Service Controls en GCP? \"Networking & Security\".",
+pronunciacion:"ví-pi-si sér-vis cón-trols",
+opciones:[
+    {en:"A service to define security perimeters around GCP resources", es:"Un servicio para definir perímetros de seguridad alrededor de los recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to define security perimeters around GCP resources<br>
+Un servicio para definir perímetros de seguridad alrededor de los recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+VPC Service Controls permite crear perímetros de seguridad para proteger datos sensibles de accesos no autorizados, incluso desde otras VPCs o proyectos de GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Definición de perímetros, reglas de acceso, auditoría de tráfico.<br>
+- <b>Ventajas:</b> Protección avanzada, cumplimiento, mitigación de fuga de datos.<br>
+- <b>Casos de uso:</b> Entornos regulatorios, protección de BigQuery, Cloud Storage y secretos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+VPC Service Controls
+`
+},
+{
+pregunta_en:"35. What is Cloud IAM in GCP? \"Networking & Security\".",
+pregunta_es:"35. ¿Qué es Cloud IAM en GCP? \"Networking & Security\".",
+pronunciacion:"klawd áy-em",
+opciones:[
+    {en:"A service to manage access and permissions for GCP resources", es:"Un servicio para gestionar accesos y permisos de recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage access and permissions for GCP resources<br>
+Un servicio para gestionar accesos y permisos de recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud IAM permite asignar roles y permisos a usuarios y servicios, garantizando acceso seguro y controlado a recursos de GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Roles predefinidos, personalizados y jerárquicos; integración con políticas de seguridad.<br>
+- <b>Ventajas:</b> Seguridad centralizada, control granular, auditoría.<br>
+- <b>Casos de uso:</b> Gestión de permisos corporativos, acceso temporal, separación de entornos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Identity and Access Management (IAM)
+`
+}
+,
+
+{
+pregunta_en:"36. What is Cloud Security Scanner in GCP? \"Networking & Security\".",
+pregunta_es:"36. ¿Qué es Cloud Security Scanner en GCP? \"Networking & Security\".",
+pronunciacion:"klawd si-kú-ri-ti skán-ner",
+opciones:[
+    {en:"A service to detect vulnerabilities in web applications", es:"Un servicio para detectar vulnerabilidades en aplicaciones web"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to detect vulnerabilities in web applications<br>
+Un servicio para detectar vulnerabilidades en aplicaciones web<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Security Scanner permite analizar aplicaciones desplegadas en App Engine y Compute Engine para identificar vulnerabilidades comunes, como XSS o inyecciones de SQL.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Escaneo automatizado de aplicaciones web, reportando hallazgos y recomendaciones.<br>
+- <b>Ventajas:</b> Identificación proactiva de riesgos, integración con DevOps, mejora de seguridad.<br>
+- <b>Casos de uso:</b> Testing de aplicaciones web, auditorías de seguridad, cumplimiento.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Security Scanner
+`
+},
+{
+pregunta_en:"37. What is Cloud Certificate Manager in GCP? \"Networking & Security\".",
+pregunta_es:"37. ¿Qué es Cloud Certificate Manager en GCP? \"Networking & Security\".",
+pronunciacion:"klawd sér-ti-fi-két má-na-jer",
+opciones:[
+    {en:"A service to manage SSL/TLS certificates for GCP resources", es:"Un servicio para gestionar certificados SSL/TLS para recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage SSL/TLS certificates for GCP resources<br>
+Un servicio para gestionar certificados SSL/TLS para recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Certificate Manager permite automatizar la provisión, renovación y despliegue de certificados SSL/TLS, garantizando seguridad de la comunicación.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Gestión centralizada de certificados, integración con Load Balancers y otros servicios.<br>
+- <b>Ventajas:</b> Seguridad, automatización, reducción de errores humanos.<br>
+- <b>Casos de uso:</b> HTTPS en aplicaciones web, APIs seguras, cifrado de tráfico.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Certificate Manager
+`
+},
+{
+pregunta_en:"38. What is Google Cloud Armor Adaptive Protection? \"Networking & Security\".",
+pregunta_es:"38. ¿Qué es Google Cloud Armor Adaptive Protection en GCP? \"Networking & Security\".",
+pronunciacion:"klawd ár-mor á-dáp-tiv pró-tek-shon",
+opciones:[
+    {en:"A service using ML to automatically detect and mitigate threats", es:"Un servicio que utiliza ML para detectar y mitigar amenazas automáticamente"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service using ML to automatically detect and mitigate threats<br>
+Un servicio que utiliza ML para detectar y mitigar amenazas automáticamente<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Adaptive Protection es una extensión de Cloud Armor que aplica aprendizaje automático para identificar patrones de tráfico anómalos y ataques DDoS en tiempo real.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Analiza tráfico entrante, ajusta reglas de protección dinámicamente.<br>
+- <b>Ventajas:</b> Reducción de falsos positivos, protección proactiva, escalable.<br>
+- <b>Casos de uso:</b> Sitios web de alto tráfico, APIs críticas, mitigación de ataques sofisticados.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Armor Adaptive Protection
+`
+},
+{
+pregunta_en:"39. What is Cloud VPN HA in GCP? \"Networking & Security\".",
+pregunta_es:"39. ¿Qué es Cloud VPN HA en GCP? \"Networking & Security\".",
+pronunciacion:"klawd vi-pi-en éi-ch-ei",
+opciones:[
+    {en:"A high-availability VPN service for secure connectivity", es:"Un servicio VPN de alta disponibilidad para conectividad segura"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A high-availability VPN service for secure connectivity<br>
+Un servicio VPN de alta disponibilidad para conectividad segura<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud VPN HA permite establecer conexiones seguras redundantes entre redes on-premises y GCP, garantizando continuidad de negocio y tolerancia a fallos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Implementa múltiples túneles redundantes, failover automático.<br>
+- <b>Ventajas:</b> Alta disponibilidad, seguridad, confiabilidad.<br>
+- <b>Casos de uso:</b> Conexiones críticas de negocio, entornos híbridos, replicación de datos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VPN HA
+`
+},
+{
+pregunta_en:"40. What is Private Google Access? \"Networking & Security\".",
+pregunta_es:"40. ¿Qué es Private Google Access en GCP? \"Networking & Security\".",
+pronunciacion:"prái-vet gú-gol á-ck-ces",
+opciones:[
+    {en:"A feature that allows VMs without external IPs to access Google services", es:"Una función que permite a las VMs sin IP externa acceder a servicios de Google"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature that allows VMs without external IPs to access Google services<br>
+Una función que permite a las VMs sin IP externa acceder a servicios de Google<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Private Google Access permite que las máquinas virtuales privadas se conecten a APIs y servicios de Google Cloud sin exponerlas a Internet pública, mejorando seguridad y cumplimiento.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Acceso interno a servicios GCP a través de la red privada de VPC.<br>
+- <b>Ventajas:</b> Seguridad, cumplimiento, reducción de exposición a Internet.<br>
+- <b>Casos de uso:</b> Acceso seguro a Cloud Storage, BigQuery y APIs desde VMs privadas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Private Google Access
+`
+}
+,
+
+{
+pregunta_en:"41. What is BigQuery in GCP? \"Big Data & AI\".",
+pregunta_es:"41. ¿Qué es BigQuery en GCP? \"Big Data & AI\".",
+pronunciacion:"big kweri",
+opciones:[
+    {en:"A fully-managed serverless data warehouse", es:"Un almacén de datos totalmente gestionado y sin servidor"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A container orchestration tool", es:"Una herramienta de orquestación de contenedores"},
+    {en:"A managed machine learning platform", es:"Una plataforma gestionada de machine learning"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed serverless data warehouse<br>
+Un almacén de datos totalmente gestionado y sin servidor<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+BigQuery permite almacenar y analizar grandes volúmenes de datos de manera rápida y escalable sin preocuparse por la infraestructura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Consulta SQL sobre datos en tablas, integración con Cloud Storage, Dataflow y AI Platform.<br>
+- <b>Ventajas:</b> Escalabilidad automática, alta velocidad, sin gestión de servidores.<br>
+- <b>Casos de uso:</b> Data analytics, BI dashboards, reporting corporativo, análisis de logs.<br><br>
+
+<b>Herramienta GCP:</b><br>
+BigQuery
+`
+},
+{
+pregunta_en:"42. What is Cloud Pub/Sub in GCP? \"Big Data & AI\".",
+pregunta_es:"42. ¿Qué es Cloud Pub/Sub en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd pab sáp",
+opciones:[
+    {en:"A messaging service for event-driven systems", es:"Un servicio de mensajería para sistemas basados en eventos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed data warehouse", es:"Un almacén de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A messaging service for event-driven systems<br>
+Un servicio de mensajería para sistemas basados en eventos<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Pub/Sub permite enviar y recibir mensajes de manera asíncrona entre aplicaciones y servicios, facilitando arquitecturas desacopladas y escalables.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Publicadores envían mensajes a un tópico, suscriptores reciben los mensajes en tiempo real.<br>
+- <b>Ventajas:</b> Escalabilidad, tolerancia a fallos, integración con Dataflow y BigQuery.<br>
+- <b>Casos de uso:</b> ETL en tiempo real, notificaciones, integración de microservicios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Pub/Sub
+`
+},
+{
+pregunta_en:"43. What is Cloud Dataflow in GCP? \"Big Data & AI\".",
+pregunta_es:"43. ¿Qué es Cloud Dataflow en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd dá-ta-flou",
+opciones:[
+    {en:"A fully-managed stream and batch data processing service", es:"Un servicio totalmente gestionado para procesamiento de datos en streaming y batch"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A container orchestration platform", es:"Una plataforma de orquestación de contenedores"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed stream and batch data processing service<br>
+Un servicio totalmente gestionado para procesamiento de datos en streaming y batch<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Dataflow permite construir pipelines de datos para procesamiento en tiempo real o por lotes, sin gestionar servidores, utilizando Apache Beam.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Pipelines definidos en Java o Python, integración con Pub/Sub y BigQuery.<br>
+- <b>Ventajas:</b> Escalado automático, simplificación de pipelines, procesamiento unificado de batch y streaming.<br>
+- <b>Casos de uso:</b> ETL, análisis de logs, machine learning preprocessing.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Dataflow
+`
+},
+{
+pregunta_en:"44. What is Cloud Dataproc in GCP? \"Big Data & AI\".",
+pregunta_es:"44. ¿Qué es Cloud Dataproc en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd dá-ta-prok",
+opciones:[
+    {en:"A managed Spark and Hadoop service", es:"Un servicio gestionado de Spark y Hadoop"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed data warehouse", es:"Un almacén de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed Spark and Hadoop service<br>
+Un servicio gestionado de Spark y Hadoop<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Dataproc permite ejecutar clústeres de big data de manera rápida y escalable, ejecutando frameworks de procesamiento distribuidos sin preocuparse por la infraestructura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Creación y escalado de clústeres de Spark, Hadoop y Hive, integración con Cloud Storage.<br>
+- <b>Ventajas:</b> Rápido despliegue, costos por uso, compatibilidad con herramientas existentes.<br>
+- <b>Casos de uso:</b> ETL de gran volumen, análisis de datos históricos, procesamiento batch.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Dataproc
+`
+},
+{
+pregunta_en:"45. What is AI Platform (Vertex AI) in GCP? \"Big Data & AI\".",
+pregunta_es:"45. ¿Qué es AI Platform (Vertex AI) en GCP? \"Big Data & AI\".",
+pronunciacion:"ái-plát-form vér-tex ái",
+opciones:[
+    {en:"A managed platform for building, deploying and scaling ML models", es:"Una plataforma gestionada para crear, desplegar y escalar modelos de ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A container orchestration platform", es:"Una plataforma de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed platform for building, deploying and scaling ML models<br>
+Una plataforma gestionada para crear, desplegar y escalar modelos de ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Vertex AI permite entrenar modelos de machine learning, gestionar datasets, desplegar endpoints y monitorear el rendimiento de manera centralizada.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Soporta AutoML, entrenamiento personalizado, pipelines de ML, despliegue de modelos.<br>
+- <b>Ventajas:</b> Reducción de complejidad, escalabilidad, integración con BigQuery y Dataflow.<br>
+- <b>Casos de uso:</b> Clasificación, predicción, NLP, visión por computadora.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Vertex AI
+`
+}
+,
+
+{
+pregunta_en:"46. What is TensorFlow in GCP? \"Big Data & AI\".",
+pregunta_es:"46. ¿Qué es TensorFlow en GCP? \"Big Data & AI\".",
+pronunciacion:"tén-sor-flou",
+opciones:[
+    {en:"An open-source machine learning framework", es:"Un framework de machine learning de código abierto"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio de contenedores gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+An open-source machine learning framework<br>
+Un framework de machine learning de código abierto<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+TensorFlow permite construir y entrenar modelos de machine learning y deep learning de manera flexible, integrándose con servicios de GCP como Vertex AI para producción.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Definición de grafos de computación, entrenamiento distribuido, soporte para CPU/GPU/TPU.<br>
+- <b>Ventajas:</b> Flexibilidad, escalabilidad, comunidad activa y herramientas avanzadas.<br>
+- <b>Casos de uso:</b> Clasificación de imágenes, NLP, predicciones de series temporales, visión por computadora.<br><br>
+
+<b>Herramienta GCP:</b><br>
+TensorFlow
+`
+},
+{
+pregunta_en:"47. What is Dataprep by Trifacta in GCP? \"Big Data & AI\".",
+pregunta_es:"47. ¿Qué es Dataprep by Trifacta en GCP? \"Big Data & AI\".",
+pronunciacion:"dé-ta-prep bai tríf-ak-ta",
+opciones:[
+    {en:"A service to visually explore and clean data for analysis", es:"Un servicio para explorar y limpiar datos visualmente para análisis"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A managed database service", es:"Un servicio de base de datos gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to visually explore and clean data for analysis<br>
+Un servicio para explorar y limpiar datos visualmente para análisis<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Dataprep permite preparar datos para análisis sin escribir código, con limpieza, transformación y detección de anomalías.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Conexión a Cloud Storage, BigQuery y otras fuentes, transformación interactiva de datos.<br>
+- <b>Ventajas:</b> Productividad, reducción de errores, integración directa con pipelines de BigQuery.<br>
+- <b>Casos de uso:</b> Preparación de datos para BI, análisis avanzado, integración con ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Dataprep by Trifacta
+`
+},
+{
+pregunta_en:"48. What is Cloud AutoML in GCP? \"Big Data & AI\".",
+pregunta_es:"48. ¿Qué es Cloud AutoML en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd ó-to-em-el",
+opciones:[
+    {en:"A service to build custom ML models with minimal coding", es:"Un servicio para construir modelos de ML personalizados con mínima programación"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container orchestration service", es:"Un servicio gestionado de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to build custom ML models with minimal coding<br>
+Un servicio para construir modelos de ML personalizados con mínima programación<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud AutoML permite entrenar modelos de machine learning personalizados para visión, lenguaje y tabular sin necesidad de expertos en ML.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Subida de datasets, entrenamiento automatizado, evaluación y despliegue.<br>
+- <b>Ventajas:</b> Reducción de complejidad, rapidez, integración con Vertex AI.<br>
+- <b>Casos de uso:</b> Clasificación de imágenes, análisis de sentimientos, predicción de datos tabulares.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud AutoML
+`
+},
+{
+pregunta_en:"49. What is Cloud AI Explainability in GCP? \"Big Data & AI\".",
+pregunta_es:"49. ¿Qué es Cloud AI Explainability en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd ái eks-plé-ne-bi-li-ti",
+opciones:[
+    {en:"A tool to interpret and explain ML model predictions", es:"Una herramienta para interpretar y explicar predicciones de modelos de ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio de contenedores gestionado"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A tool to interpret and explain ML model predictions<br>
+Una herramienta para interpretar y explicar predicciones de modelos de ML<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud AI Explainability ayuda a entender cómo un modelo de ML llega a sus predicciones, facilitando confianza, auditoría y cumplimiento.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Análisis de importancia de características, generación de explicaciones locales y globales.<br>
+- <b>Ventajas:</b> Transparencia, cumplimiento, confianza en los modelos.<br>
+- <b>Casos de uso:</b> Finanzas, salud, decisiones automatizadas, auditorías de ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud AI Explainability
+`
+},
+{
+pregunta_en:"50. What is Deep Learning VM Image in GCP? \"Big Data & AI\".",
+pregunta_es:"50. ¿Qué es Deep Learning VM Image en GCP? \"Big Data & AI\".",
+pronunciacion:"díp ló-ning vi-em áy-mich",
+opciones:[
+    {en:"Preconfigured VM images for deep learning with frameworks and drivers", es:"Imágenes de VM preconfiguradas para deep learning con frameworks y drivers"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"},
+    {en:"A virtual networking service", es:"Un servicio de red virtual"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Preconfigured VM images for deep learning with frameworks and drivers<br>
+Imágenes de VM preconfiguradas para deep learning con frameworks y drivers<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Deep Learning VM Image ofrece máquinas virtuales con TensorFlow, PyTorch y CUDA listas para entrenar modelos de deep learning sin necesidad de configurar drivers y librerías.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Despliegue rápido de VM, soporte GPU/TPU, integración con Cloud Storage y AI Platform.<br>
+- <b>Ventajas:</b> Ahorro de tiempo en configuración, optimización de recursos, compatibilidad con frameworks populares.<br>
+- <b>Casos de uso:</b> Entrenamiento de modelos de visión, NLP, series temporales, prototipado rápido de ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Deep Learning VM Image
+`
+}
+,
+
+{
+pregunta_en:"51. What is Cloud AI Notebooks in GCP? \"Big Data & AI\".",
+pregunta_es:"51. ¿Qué son Cloud AI Notebooks en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd ái nóut-buks",
+opciones:[
+    {en:"Managed JupyterLab environments for ML and AI development", es:"Entornos gestionados de JupyterLab para desarrollo de ML y AI"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A container orchestration platform", es:"Una plataforma de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed JupyterLab environments for ML and AI development<br>
+Entornos gestionados de JupyterLab para desarrollo de ML y AI<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud AI Notebooks permite crear notebooks en JupyterLab preconfigurados con frameworks de ML y conectividad a servicios de GCP, facilitando experimentación y prototipado.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Creación de notebooks en la nube, integración con GPU/TPU y datasets en BigQuery o Cloud Storage.<br>
+- <b>Ventajas:</b> Escalabilidad, ahorro de configuración, colaboración en equipo.<br>
+- <b>Casos de uso:</b> Desarrollo de modelos ML, experimentación en AI, análisis de datos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud AI Notebooks
+`
+},
+{
+pregunta_en:"52. What is Cloud ML Engine (legacy) in GCP? \"Big Data & AI\".",
+pregunta_es:"52. ¿Qué es Cloud ML Engine (legacy) en GCP? \"Big Data & AI\".",
+pronunciacion:"klawd em-el én-yin",
+opciones:[
+    {en:"A managed platform for training and deploying ML models (deprecated)", es:"Una plataforma gestionada para entrenar y desplegar modelos de ML (obsoleta)"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed platform for training and deploying ML models (deprecated)<br>
+Una plataforma gestionada para entrenar y desplegar modelos de ML (obsoleta)<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud ML Engine fue la versión anterior de Vertex AI, permitiendo entrenar y desplegar modelos ML sin gestionar infraestructura, ahora reemplazada por Vertex AI.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entrenamiento distribuido, despliegue de endpoints, integración con Cloud Storage.<br>
+- <b>Ventajas:</b> Simplicidad, escalabilidad, integración con ecosistema GCP.<br>
+- <b>Casos de uso:</b> Entrenamiento de modelos ML, predicciones en producción, pipelines de AI.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud ML Engine (legacy)
+`
+},
+{
+pregunta_en:"53. What is AI Video Intelligence in GCP? \"Big Data & AI\".",
+pregunta_es:"53. ¿Qué es AI Video Intelligence en GCP? \"Big Data & AI\".",
+pronunciacion:"ái ví-deo in-té-li-jens",
+opciones:[
+    {en:"A service to analyze video content using ML", es:"Un servicio para analizar contenido de video usando ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to analyze video content using ML<br>
+Un servicio para analizar contenido de video usando ML<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Video Intelligence permite detectar objetos, transcribir audio y etiquetar escenas en videos de forma automática usando modelos de machine learning.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Análisis frame por frame, detección de entidades, extracción de metadatos.<br>
+- <b>Ventajas:</b> Automatización, precisión, escalable.<br>
+- <b>Casos de uso:</b> Indexación de videos, monitoreo de contenido, análisis de medios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Video Intelligence
+`
+},
+{
+pregunta_en:"54. What is AI Natural Language in GCP? \"Big Data & AI\".",
+pregunta_es:"54. ¿Qué es AI Natural Language en GCP? \"Big Data & AI\".",
+pronunciacion:"ái ná-chur-al láng-guedch",
+opciones:[
+    {en:"A service to analyze and extract insights from text", es:"Un servicio para analizar y extraer información de texto"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to analyze and extract insights from text<br>
+Un servicio para analizar y extraer información de texto<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Natural Language permite analizar sentimientos, entidades, sintaxis y clasificación de documentos mediante machine learning.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Procesamiento de texto, análisis de sentimientos, extracción de entidades y categorías.<br>
+- <b>Ventajas:</b> Rapidez, precisión, fácil integración.<br>
+- <b>Casos de uso:</b> Análisis de opiniones, clasificación de correos, NLP en chatbots.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Natural Language
+`
+},
+{
+pregunta_en:"55. What is AI Translation in GCP? \"Big Data & AI\".",
+pregunta_es:"55. ¿Qué es AI Translation en GCP? \"Big Data & AI\".",
+pronunciacion:"ái trans-léishon",
+opciones:[
+    {en:"A service for translating text between languages using ML", es:"Un servicio para traducir texto entre idiomas usando ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service for translating text between languages using ML<br>
+Un servicio para traducir texto entre idiomas usando ML<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Translation permite traducir contenido de manera automática y precisa usando modelos de machine learning entrenados por Google.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Traducción en tiempo real o batch, detección de idioma, integración con APIs.<br>
+- <b>Ventajas:</b> Soporte multilingüe, escalabilidad, rapidez.<br>
+- <b>Casos de uso:</b> Localización de apps, traducción de documentos, contenido web multilingüe.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Translation
+`
+}
+,
+
+{
+pregunta_en:"56. What is AI Vision in GCP? \"Big Data & AI\".",
+pregunta_es:"56. ¿Qué es AI Vision en GCP? \"Big Data & AI\".",
+pronunciacion:"ái ví-zhon",
+opciones:[
+    {en:"A service to analyze and detect objects, faces, and text in images", es:"Un servicio para analizar y detectar objetos, rostros y texto en imágenes"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to analyze and detect objects, faces, and text in images<br>
+Un servicio para analizar y detectar objetos, rostros y texto en imágenes<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Vision permite extraer información de imágenes mediante machine learning, incluyendo detección de objetos, OCR y reconocimiento facial.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Análisis de imágenes, etiquetado automático, extracción de texto (OCR).<br>
+- <b>Ventajas:</b> Automatización, precisión, integración con pipelines de datos.<br>
+- <b>Casos de uso:</b> Control de calidad, seguridad, catalogación de imágenes, análisis de contenido.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Vision
+`
+},
+{
+pregunta_en:"57. What is AI Text-to-Speech in GCP? \"Big Data & AI\".",
+pregunta_es:"57. ¿Qué es AI Text-to-Speech en GCP? \"Big Data & AI\".",
+pronunciacion:"ái text-tu-speech",
+opciones:[
+    {en:"A service to convert text into natural-sounding speech", es:"Un servicio para convertir texto en voz natural"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to convert text into natural-sounding speech<br>
+Un servicio para convertir texto en voz natural<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Text-to-Speech permite generar audio a partir de texto usando modelos de ML avanzados, soportando múltiples idiomas y voces personalizadas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Conversión de texto a audio, ajuste de velocidad, tono y acento.<br>
+- <b>Ventajas:</b> Escalable, fácil de integrar, múltiples voces e idiomas.<br>
+- <b>Casos de uso:</b> Lectores automáticos, asistentes de voz, generación de audio para apps.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Text-to-Speech
+`
+},
+{
+pregunta_en:"58. What is AI Speech-to-Text in GCP? \"Big Data & AI\".",
+pregunta_es:"58. ¿Qué es AI Speech-to-Text en GCP? \"Big Data & AI\".",
+pronunciacion:"ái speech-tu-text",
+opciones:[
+    {en:"A service to transcribe spoken audio into text", es:"Un servicio para transcribir audio hablado a texto"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to transcribe spoken audio into text<br>
+Un servicio para transcribir audio hablado a texto<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+AI Speech-to-Text permite convertir audio en texto mediante modelos de ML, soportando múltiples idiomas, acentos y ruido de fondo.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Transcripción en tiempo real o batch, integración con otros servicios de GCP.<br>
+- <b>Ventajas:</b> Precisión, escalabilidad, integración con pipelines de análisis.<br>
+- <b>Casos de uso:</b> Subtítulos automáticos, asistentes de voz, análisis de llamadas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Speech-to-Text
+`
+},
+{
+pregunta_en:"59. What is AI Recommendations AI in GCP? \"Big Data & AI\".",
+pregunta_es:"59. ¿Qué es AI Recommendations AI en GCP? \"Big Data & AI\".",
+pronunciacion:"ái ré-ko-men-déishon",
+opciones:[
+    {en:"A service to provide personalized product or content recommendations", es:"Un servicio para ofrecer recomendaciones personalizadas de productos o contenido"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to provide personalized product or content recommendations<br>
+Un servicio para ofrecer recomendaciones personalizadas de productos o contenido<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Recommendations AI utiliza ML para analizar patrones de usuario y generar recomendaciones personalizadas, aumentando engagement y ventas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entrenamiento automático con datasets de usuarios y productos, integración con apps web o móviles.<br>
+- <b>Ventajas:</b> Personalización avanzada, fácil integración, escalabilidad.<br>
+- <b>Casos de uso:</b> E-commerce, streaming de contenido, marketing personalizado.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Recommendations AI
+`
+},
+{
+pregunta_en:"60. What is AI Document AI in GCP? \"Big Data & AI\".",
+pregunta_es:"60. ¿Qué es AI Document AI en GCP? \"Big Data & AI\".",
+pronunciacion:"ái dó-cu-ment ái",
+opciones:[
+    {en:"A service to automatically extract structured data from documents", es:"Un servicio para extraer automáticamente datos estructurados de documentos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A managed container service", es:"Un servicio gestionado de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to automatically extract structured data from documents<br>
+Un servicio para extraer automáticamente datos estructurados de documentos<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Document AI permite analizar formularios, facturas y otros documentos para extraer datos relevantes mediante ML, reduciendo procesos manuales.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Procesamiento de documentos escaneados o PDF, extracción de entidades, integración con workflows.<br>
+- <b>Ventajas:</b> Automatización, precisión, reducción de errores humanos.<br>
+- <b>Casos de uso:</b> Contabilidad, gestión de facturas, análisis de formularios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Document AI
+`
+}
+,
+
+{
+pregunta_en:"61. What is Google Cloud Deployment Manager? \"DevOps & Monitoring\".",
+pregunta_es:"61. ¿Qué es Google Cloud Deployment Manager? \"DevOps & Monitoring\".",
+pronunciacion:"klawd di-plóy-ment má-na-jer",
+opciones:[
+    {en:"An infrastructure-as-code service to deploy GCP resources", es:"Un servicio de infraestructura como código para desplegar recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+An infrastructure-as-code service to deploy GCP resources<br>
+Un servicio de infraestructura como código para desplegar recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Deployment Manager permite definir plantillas YAML o Jinja para crear y gestionar recursos de GCP de forma repetible y automatizada.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Definición de recursos, plantillas parametrizadas, despliegues consistentes.<br>
+- <b>Ventajas:</b> Automatización, consistencia, control de versiones.<br>
+- <b>Casos de uso:</b> Despliegue de VMs, redes, Cloud Storage, BigQuery, y servicios de GCP.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Deployment Manager
+`
+},
+{
+pregunta_en:"62. What is Google Cloud Build? \"DevOps & Monitoring\".",
+pregunta_es:"62. ¿Qué es Google Cloud Build? \"DevOps & Monitoring\".",
+pronunciacion:"klawd bil-d",
+opciones:[
+    {en:"A CI/CD service to build, test, and deploy applications", es:"Un servicio CI/CD para construir, probar y desplegar aplicaciones"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A CI/CD service to build, test, and deploy applications<br>
+Un servicio CI/CD para construir, probar y desplegar aplicaciones<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Build permite automatizar pipelines de integración y entrega continua (CI/CD) para aplicaciones en contenedores o código fuente.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Construcción de imágenes Docker, ejecución de tests, despliegue a GKE, App Engine o Cloud Functions.<br>
+- <b>Ventajas:</b> Escalabilidad, integración con repositorios Git, rapidez en despliegues.<br>
+- <b>Casos de uso:</b> Despliegue de microservicios, pipelines CI/CD, testing automatizado.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Build
+`
+},
+{
+pregunta_en:"63. What is Google Cloud Source Repositories? \"DevOps & Monitoring\".",
+pregunta_es:"63. ¿Qué es Google Cloud Source Repositories? \"DevOps & Monitoring\".",
+pronunciacion:"klawd sórs ri-pó-zi-to-ris",
+opciones:[
+    {en:"A fully-managed Git repository service", es:"Un servicio de repositorios Git totalmente gestionado"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully-managed Git repository service<br>
+Un servicio de repositorios Git totalmente gestionado<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Source Repositories permite almacenar, versionar y colaborar en código fuente usando Git, integrado con otras herramientas de GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Repositorios privados, integración con Cloud Build, permisos de acceso.<br>
+- <b>Ventajas:</b> Seguridad, integración nativa, gestión centralizada de código.<br>
+- <b>Casos de uso:</b> Desarrollo de aplicaciones, control de versiones, integración con CI/CD.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Source Repositories
+`
+},
+{
+pregunta_en:"64. What is Google Cloud Monitoring? \"DevOps & Monitoring\".",
+pregunta_es:"64. ¿Qué es Google Cloud Monitoring? \"DevOps & Monitoring\".",
+pronunciacion:"klawd mó-ni-tor-ing",
+opciones:[
+    {en:"A service to monitor applications and infrastructure performance", es:"Un servicio para monitorear el rendimiento de aplicaciones e infraestructura"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to monitor applications and infrastructure performance<br>
+Un servicio para monitorear el rendimiento de aplicaciones e infraestructura<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Monitoring permite recopilar métricas, crear dashboards, y establecer alertas para asegurar la disponibilidad y el rendimiento óptimo de sistemas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Recopilación de métricas de VMs, contenedores, bases de datos, y aplicaciones.<br>
+- <b>Ventajas:</b> Visibilidad completa, alertas proactivas, integración con GCP y servicios externos.<br>
+- <b>Casos de uso:</b> Monitoreo de apps, SLO/SLI, optimización de infraestructura.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Monitoring
+`
+},
+{
+pregunta_en:"65. What is Google Cloud Logging? \"DevOps & Monitoring\".",
+pregunta_es:"65. ¿Qué es Google Cloud Logging? \"DevOps & Monitoring\".",
+pronunciacion:"klawd ló-ging",
+opciones:[
+    {en:"A service to store, search, and analyze logs from GCP resources", es:"Un servicio para almacenar, buscar y analizar logs de recursos GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to store, search, and analyze logs from GCP resources<br>
+Un servicio para almacenar, buscar y analizar logs de recursos GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Logging centraliza los logs de aplicaciones e infraestructura, facilitando auditoría, depuración y análisis de eventos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Recopilación de logs de VMs, contenedores y servicios GCP, consultas avanzadas, exportación a BigQuery.<br>
+- <b>Ventajas:</b> Centralización, integración con Monitoring, alertas basadas en logs.<br>
+- <b>Casos de uso:</b> Debugging, auditoría de seguridad, análisis de eventos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Logging
+`
+}
+,
+
+{
+pregunta_en:"66. What is Google Cloud Error Reporting? \"DevOps & Monitoring\".",
+pregunta_es:"66. ¿Qué es Google Cloud Error Reporting? \"DevOps & Monitoring\".",
+pronunciacion:"klawd é-ror ri-pór-ting",
+opciones:[
+    {en:"A service to automatically aggregate and alert on application errors", es:"Un servicio para agregar y alertar automáticamente sobre errores de aplicaciones"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to automatically aggregate and alert on application errors<br>
+Un servicio para agregar y alertar automáticamente sobre errores de aplicaciones<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Error Reporting detecta, centraliza y notifica errores en aplicaciones desplegadas en GCP, facilitando la identificación y resolución rápida.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Recopilación de excepciones desde aplicaciones, agregación por tipo, alertas configurables.<br>
+- <b>Ventajas:</b> Visibilidad inmediata de errores, reducción del tiempo de resolución, integración con Monitoring.<br>
+- <b>Casos de uso:</b> Diagnóstico de fallos, alertas proactivas, mejora continua de aplicaciones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Error Reporting
+`
+},
+{
+pregunta_en:"67. What is Google Cloud Trace? \"DevOps & Monitoring\".",
+pregunta_es:"67. ¿Qué es Google Cloud Trace? \"DevOps & Monitoring\".",
+pronunciacion:"klawd tréys",
+opciones:[
+    {en:"A distributed tracing system to analyze application latency", es:"Un sistema de trazado distribuido para analizar latencia de aplicaciones"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless data warehouse", es:"Un almacén de datos sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A distributed tracing system to analyze application latency<br>
+Un sistema de trazado distribuido para analizar latencia de aplicaciones<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Trace permite medir el rendimiento y latencia de aplicaciones distribuidas, ayudando a detectar cuellos de botella.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Instrumentación automática o manual, visualización de trazas, integración con logs.<br>
+- <b>Ventajas:</b> Identificación rápida de problemas, optimización de rendimiento, escalable.<br>
+- <b>Casos de uso:</b> Análisis de microservicios, debugging de producción, optimización de endpoints.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Trace
+`
+},
+{
+pregunta_en:"68. What is Google Cloud Profiler? \"DevOps & Monitoring\".",
+pregunta_es:"68. ¿Qué es Google Cloud Profiler? \"DevOps & Monitoring\".",
+pronunciacion:"klawd pró-fai-ler",
+opciones:[
+    {en:"A continuous CPU and memory profiling service for applications", es:"Un servicio de perfilado continuo de CPU y memoria para aplicaciones"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A continuous CPU and memory profiling service for applications<br>
+Un servicio de perfilado continuo de CPU y memoria para aplicaciones<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Profiler analiza el uso de CPU y memoria de aplicaciones en producción en tiempo real, identificando puntos de ineficiencia.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Perfilado en segundo plano, reportes gráficos, integración con Cloud Monitoring.<br>
+- <b>Ventajas:</b> Optimización de rendimiento, reducción de costos, detección de fugas de memoria.<br>
+- <b>Casos de uso:</b> Mejorar eficiencia de microservicios, debugging de producción, análisis de carga.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Profiler
+`
+},
+{
+pregunta_en:"69. What is Google Cloud Ops Agent? \"DevOps & Monitoring\".",
+pregunta_es:"69. ¿Qué es Google Cloud Ops Agent? \"DevOps & Monitoring\".",
+pronunciacion:"klawd óps á-djent",
+opciones:[
+    {en:"A unified agent to collect logs and metrics from VMs", es:"Un agente unificado para recopilar logs y métricas de VMs"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A unified agent to collect logs and metrics from VMs<br>
+Un agente unificado para recopilar logs y métricas de VMs<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Ops Agent reemplaza a los agentes Stackdriver tradicionales para recopilar métricas y logs de manera unificada desde máquinas virtuales.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Instalación en VMs, recopilación de métricas del sistema y logs de aplicaciones, integración con Monitoring y Logging.<br>
+- <b>Ventajas:</b> Simplificación de gestión, monitoreo centralizado, soporte para Linux y Windows.<br>
+- <b>Casos de uso:</b> Observabilidad completa de VMs, alertas centralizadas, depuración de aplicaciones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Ops Agent
+`
+},
+{
+pregunta_en:"70. What is Google Cloud Service Health Dashboard? \"DevOps & Monitoring\".",
+pregunta_es:"70. ¿Qué es Google Cloud Service Health Dashboard? \"DevOps & Monitoring\".",
+pronunciacion:"klawd sér-vis helth dásh-bord",
+opciones:[
+    {en:"A dashboard to view the status and incidents of GCP services", es:"Un panel para ver el estado e incidentes de los servicios de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A dashboard to view the status and incidents of GCP services<br>
+Un panel para ver el estado e incidentes de los servicios de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Service Health Dashboard proporciona visibilidad del estado de los servicios de GCP, mostrando interrupciones, degradaciones y mantenimientos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Visualización en tiempo real, historial de incidentes, notificaciones de degradación.<br>
+- <b>Ventajas:</b> Planeación de mantenimiento, visibilidad de impacto, confiabilidad en decisiones de operaciones.<br>
+- <b>Casos de uso:</b> Planificación de despliegues, gestión de incidencias, monitoreo de SLA.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Google Cloud Service Health Dashboard
+`
+}
+,
+
+{
+pregunta_en:"71. What is Cloud Identity in GCP? \"Security & Identity\".",
+pregunta_es:"71. ¿Qué es Cloud Identity en GCP? \"Security & Identity\".",
+pronunciacion:"klawd ái-dén-ti-ty",
+opciones:[
+    {en:"A service to manage users, groups, and devices centrally", es:"Un servicio para gestionar usuarios, grupos y dispositivos de manera centralizada"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage users, groups, and devices centrally<br>
+Un servicio para gestionar usuarios, grupos y dispositivos de manera centralizada<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Identity permite administrar identidades, accesos y políticas de seguridad de usuarios y dispositivos para toda la organización, integrándose con G Suite y GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Gestión centralizada de cuentas, autenticación y dispositivos, integración con SSO y MFA.<br>
+- <b>Ventajas:</b> Seguridad reforzada, administración unificada, cumplimiento normativo.<br>
+- <b>Casos de uso:</b> Gestión de empleados, acceso seguro a recursos, control de dispositivos móviles.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Identity
+`
+},
+{
+pregunta_en:"72. What is Identity and Access Management (IAM) in GCP? \"Security & Identity\".",
+pregunta_es:"72. ¿Qué es Identity and Access Management (IAM) en GCP? \"Security & Identity\".",
+pronunciacion:"ái-dén-ti-ty ánd ák-ses má-naj-ment",
+opciones:[
+    {en:"A service to define roles and permissions for GCP resources", es:"Un servicio para definir roles y permisos para recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to define roles and permissions for GCP resources<br>
+Un servicio para definir roles y permisos para recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+IAM permite controlar quién puede acceder a qué recursos de GCP y qué acciones puede realizar, aplicando el principio de menor privilegio.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Asignación de roles predefinidos o personalizados, políticas de acceso por usuario, grupo o servicio.<br>
+- <b>Ventajas:</b> Seguridad granular, cumplimiento de normativas, trazabilidad de accesos.<br>
+- <b>Casos de uso:</b> Control de acceso a proyectos, buckets, bases de datos, APIs.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Identity and Access Management (IAM)
+`
+},
+{
+pregunta_en:"73. What is Cloud Key Management Service (KMS) in GCP? \"Security & Identity\".",
+pregunta_es:"73. ¿Qué es Cloud Key Management Service (KMS) en GCP? \"Security & Identity\".",
+pronunciacion:"klaud ki-man-age-ment ser-vis",
+opciones:[
+    {en:"A service to manage encryption keys for GCP resources", es:"Un servicio para gestionar llaves de cifrado de recursos de GCP"},
+    {en:"A database engine", es:"Un motor de base de datos"},
+    {en:"A serverless compute service", es:"Un servicio de cómputo sin servidor"},
+    {en:"A messaging service", es:"Un servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to manage encryption keys for GCP resources<br>
+Un servicio para gestionar llaves de cifrado de recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+KMS permite crear, almacenar y rotar llaves de cifrado de manera segura, integrándose con servicios como Cloud Storage y BigQuery.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Gestión centralizada de claves, control de acceso, rotación automática.<br>
+- <b>Ventajas:</b> Seguridad reforzada, cumplimiento de normativas, auditoría de claves.<br>
+- <b>Casos de uso:</b> Cifrado de datos en reposo, protección de secretos, gestión de llaves para aplicaciones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Key Management Service (KMS)
+`
+},
+{
+pregunta_en:"74. What is Cloud HSM in GCP? \"Security & Identity\".",
+pregunta_es:"74. ¿Qué es Cloud HSM en GCP? \"Security & Identity\".",
+pronunciacion:"klawd éich-es-ém",
+opciones:[
+    {en:"A hardware security module service to manage encryption keys", es:"Un servicio de módulo de seguridad hardware para gestionar llaves de cifrado"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A hardware security module service to manage encryption keys<br>
+Un servicio de módulo de seguridad hardware para gestionar llaves de cifrado<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud HSM proporciona llaves criptográficas dentro de un módulo de hardware seguro, ofreciendo mayor protección para datos sensibles.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Creación, almacenamiento y rotación de llaves dentro de HSM, integración con KMS.<br>
+- <b>Ventajas:</b> Seguridad de nivel hardware, cumplimiento de normativas, control de acceso estricto.<br>
+- <b>Casos de uso:</b> Cifrado de datos críticos, firmas digitales, cumplimiento de PCI DSS o HIPAA.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud HSM
+`
+},
+{
+pregunta_en:"75. What is VPC Service Controls in GCP? \"Security & Identity\".",
+pregunta_es:"75. ¿Qué es VPC Service Controls en GCP? \"Security & Identity\".",
+pronunciacion:"ví-pi-sí sér-vis kón-trols",
+opciones:[
+    {en:"A service to define security perimeters for GCP resources", es:"Un servicio para definir perímetros de seguridad para recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to define security perimeters for GCP resources<br>
+Un servicio para definir perímetros de seguridad para recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+VPC Service Controls ayuda a proteger datos sensibles aislando recursos en perímetros de red virtual, evitando accesos no autorizados.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de perímetros, control de acceso a servicios y proyectos, integración con IAM.<br>
+- <b>Ventajas:</b> Protección de datos, prevención de exfiltración, cumplimiento normativo.<br>
+- <b>Casos de uso:</b> Protección de BigQuery, Cloud Storage, Cloud SQL y otros servicios críticos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+VPC Service Controls
+`
+}
+,
+
+{
+pregunta_en:"76. What is Cloud Security Command Center (SCC) in GCP? \"Security & Identity\".",
+pregunta_es:"76. ¿Qué es Cloud Security Command Center (SCC) en GCP? \"Security & Identity\".",
+pronunciacion:"klawd sér-kiur-i-ti có-mand sén-ter",
+opciones:[
+    {en:"A centralized security and risk management platform for GCP", es:"Una plataforma centralizada de gestión de seguridad y riesgos para GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A centralized security and risk management platform for GCP<br>
+Una plataforma centralizada de gestión de seguridad y riesgos para GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+SCC proporciona visibilidad, auditoría y alertas de seguridad para todos los recursos de GCP en un solo panel.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Detección de vulnerabilidades, análisis de configuraciones, integración con IAM y VPC Service Controls.<br>
+- <b>Ventajas:</b> Visibilidad centralizada, priorización de riesgos, mejora de cumplimiento.<br>
+- <b>Casos de uso:</b> Monitoreo de seguridad, auditoría de políticas, protección de datos sensibles.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Security Command Center (SCC)
+`
+},
+{
+pregunta_en:"77. What is Cloud DLP in GCP? \"Security & Identity\".",
+pregunta_es:"77. ¿Qué es Cloud DLP en GCP? \"Security & Identity\".",
+pronunciacion:"klawd dí-elpí",
+opciones:[
+    {en:"A service to discover, classify, and protect sensitive data", es:"Un servicio para descubrir, clasificar y proteger datos sensibles"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to discover, classify, and protect sensitive data<br>
+Un servicio para descubrir, clasificar y proteger datos sensibles<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud DLP identifica información sensible (PII, tarjetas de crédito, datos de salud) y permite enmascararla o cifrarla.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Escaneo de datos en Cloud Storage, BigQuery y Datastore; clasificación automática y enmascaramiento.<br>
+- <b>Ventajas:</b> Cumplimiento de regulaciones, protección de datos, reducción de riesgos de fuga.<br>
+- <b>Casos de uso:</b> Cumplimiento GDPR/PCI, anonimización de datos, análisis seguro de información.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Data Loss Prevention (DLP)
+`
+},
+{
+pregunta_en:"78. What is Access Context Manager in GCP? \"Security & Identity\".",
+pregunta_es:"78. ¿Qué es Access Context Manager en GCP? \"Security & Identity\".",
+pronunciacion:"ák-ses kón-text má-ná-jer",
+opciones:[
+    {en:"A service to define and enforce context-aware access policies", es:"Un servicio para definir y aplicar políticas de acceso basadas en contexto"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to define and enforce context-aware access policies<br>
+Un servicio para definir y aplicar políticas de acceso basadas en contexto<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Access Context Manager permite controlar el acceso a recursos de GCP según la ubicación, identidad, dispositivo o nivel de seguridad de la conexión.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Creación de políticas de acceso por perímetro, integración con IAM y VPC Service Controls.<br>
+- <b>Ventajas:</b> Seguridad granular, prevención de accesos no autorizados, cumplimiento normativo.<br>
+- <b>Casos de uso:</b> Acceso condicional a proyectos, datos sensibles, aplicaciones críticas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Access Context Manager
+`
+},
+{
+pregunta_en:"79. What is Binary Authorization in GCP? \"Security & Identity\".",
+pregunta_es:"79. ¿Qué es Binary Authorization en GCP? \"Security & Identity\".",
+pronunciacion:"bái-né-ri ó-tor-ai-zéishon",
+opciones:[
+    {en:"A service to enforce deploy-time security for container images", es:"Un servicio para aplicar seguridad en tiempo de despliegue de imágenes de contenedores"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to enforce deploy-time security for container images<br>
+Un servicio para aplicar seguridad en tiempo de despliegue de imágenes de contenedores<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Binary Authorization permite validar firmas y políticas de seguridad antes de desplegar contenedores en GKE, asegurando que solo imágenes confiables se ejecuten.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Integración con CI/CD, verificación de imágenes firmadas, políticas de seguridad personalizadas.<br>
+- <b>Ventajas:</b> Protección de producción, control de integridad, cumplimiento normativo.<br>
+- <b>Casos de uso:</b> Despliegue seguro de microservicios, prevención de imágenes no autorizadas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Binary Authorization
+`
+},
+{
+pregunta_en:"80. What is Security Health Analytics in GCP? \"Security & Identity\".",
+pregunta_es:"80. ¿Qué es Security Health Analytics en GCP? \"Security & Identity\".",
+pronunciacion:"sér-kiur-i-ti helth á-ná-li-tics",
+opciones:[
+    {en:"A service to identify security misconfigurations and risks", es:"Un servicio para identificar malas configuraciones y riesgos de seguridad"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to identify security misconfigurations and risks<br>
+Un servicio para identificar malas configuraciones y riesgos de seguridad<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Security Health Analytics analiza la configuración de recursos de GCP, detectando vulnerabilidades, brechas y recomendaciones de seguridad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Evaluación continua de configuraciones, alertas de riesgo, integración con SCC.<br>
+- <b>Ventajas:</b> Mejora de postura de seguridad, prevención de incidentes, cumplimiento normativo.<br>
+- <b>Casos de uso:</b> Auditorías de seguridad, remediación proactiva, monitoreo de cumplimiento.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Security Health Analytics
+`
+}
+,
+
+{
+pregunta_en:"81. What is Virtual Private Cloud (VPC) in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"81. ¿Qué es Virtual Private Cloud (VPC) en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"vír-chu-al prái-vet cláud",
+opciones:[
+    {en:"A logically isolated network for GCP resources", es:"Una red lógicamente aislada para recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A logically isolated network for GCP resources<br>
+Una red lógicamente aislada para recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+VPC permite crear redes privadas virtuales en GCP, controlando subredes, rutas, cortafuegos y conectividad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Creación de subredes, asignación de IPs internas y externas, reglas de firewall.<br>
+- <b>Ventajas:</b> Seguridad, aislamiento, flexibilidad de red.<br>
+- <b>Casos de uso:</b> Conexión de VMs, Cloud SQL, GKE, y entornos híbridos con on-premises.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Virtual Private Cloud (VPC)
+`
+},
+{
+pregunta_en:"82. What is Cloud VPN in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"82. ¿Qué es Cloud VPN en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ví-pi-én",
+opciones:[
+    {en:"A service to securely connect on-premises networks to GCP", es:"Un servicio para conectar de manera segura redes on-premises con GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to securely connect on-premises networks to GCP<br>
+Un servicio para conectar de manera segura redes on-premises con GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud VPN permite establecer túneles IPsec cifrados para extender redes locales hacia GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de túneles VPN, cifrado de tráfico, integración con VPC.<br>
+- <b>Ventajas:</b> Conexión segura, continuidad de negocio, compatibilidad con múltiples redes.<br>
+- <b>Casos de uso:</b> Híbrido on-premises/GCP, acceso seguro a servicios internos, recuperación ante desastres.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VPN
+`
+},
+{
+pregunta_en:"83. What is Cloud Interconnect in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"83. ¿Qué es Cloud Interconnect en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ín-ter-kón-ect",
+opciones:[
+    {en:"A service to provide dedicated high-bandwidth connections to GCP", es:"Un servicio para proporcionar conexiones dedicadas de alta velocidad a GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to provide dedicated high-bandwidth connections to GCP<br>
+Un servicio para proporcionar conexiones dedicadas de alta velocidad a GCP<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Interconnect permite conexiones privadas de baja latencia y alta capacidad entre data centers y GCP.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de conexiones dedicadas o partner interconnect, integración con VPC.<br>
+- <b>Ventajas:</b> Alta velocidad, seguridad, estabilidad de red.<br>
+- <b>Casos de uso:</b> Transferencia masiva de datos, entornos híbridos, backup de datos críticos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Interconnect
+`
+},
+{
+pregunta_en:"84. What is Cloud Load Balancing in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"84. ¿Qué es Cloud Load Balancing en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd lóad bá-lan-sing",
+opciones:[
+    {en:"A service to distribute traffic across multiple resources", es:"Un servicio para distribuir tráfico entre múltiples recursos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to distribute traffic across multiple resources<br>
+Un servicio para distribuir tráfico entre múltiples recursos<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Load Balancing permite balancear tráfico HTTP(S), TCP/UDP y SSL, tanto a nivel global como regional, asegurando alta disponibilidad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de backends, reglas de balanceo, autoescalado.<br>
+- <b>Ventajas:</b> Escalabilidad automática, resiliencia, distribución eficiente de tráfico.<br>
+- <b>Casos de uso:</b> Aplicaciones web, APIs, microservicios, balanceo entre regiones.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Load Balancing
+`
+},
+{
+pregunta_en:"85. What is Cloud CDN in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"85. ¿Qué es Cloud CDN en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd sí-dí-én",
+opciones:[
+    {en:"A content delivery network to cache and deliver content globally", es:"Una red de entrega de contenido para cachear y distribuir contenido globalmente"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A content delivery network to cache and deliver content globally<br>
+Una red de entrega de contenido para cachear y distribuir contenido globalmente<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud CDN acelera la entrega de contenido al cachearlo en ubicaciones cercanas al usuario final, reduciendo latencia y carga en el origen.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Integración con Cloud Storage, Cloud Load Balancing y HTTPS, cacheo global automático.<br>
+- <b>Ventajas:</b> Rendimiento mejorado, menor latencia, reducción de costos de red.<br>
+- <b>Casos de uso:</b> Sitios web, APIs, streaming de contenido, aplicaciones móviles.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud CDN
+`
+}
+,
+
+{
+pregunta_en:"86. What is Cloud NAT in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"86. ¿Qué es Cloud NAT en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd nát",
+opciones:[
+    {en:"A service to provide outbound internet access to private VMs", es:"Un servicio para proporcionar acceso a internet saliente a VMs privadas"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to provide outbound internet access to private VMs<br>
+Un servicio para proporcionar acceso a internet saliente a VMs privadas<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud NAT permite que instancias en subredes privadas accedan a internet sin exponer direcciones IP públicas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Traducción de IP privada a IP pública, escalado automático, integración con VPC.<br>
+- <b>Ventajas:</b> Seguridad, simplicidad de gestión, soporte para múltiples VMs.<br>
+- <b>Casos de uso:</b> Actualizaciones de software, descargas de dependencias, comunicación saliente segura.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud NAT
+`
+},
+{
+pregunta_en:"87. What is Traffic Director in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"87. ¿Qué es Traffic Director en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"tré-fik dái-rék-tor",
+opciones:[
+    {en:"A fully managed service mesh control plane for load balancing and traffic management", es:"Un plano de control de service mesh completamente gestionado para balanceo de carga y gestión de tráfico"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully managed service mesh control plane for load balancing and traffic management<br>
+Un plano de control de service mesh completamente gestionado para balanceo de carga y gestión de tráfico<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Traffic Director permite administrar tráfico de microservicios en GKE y Compute Engine mediante service mesh, ofreciendo balanceo global y resiliencia.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración centralizada de rutas, políticas de tráfico, health checks y failover.<br>
+- <b>Ventajas:</b> Alta disponibilidad, resiliencia, simplificación de operaciones.<br>
+- <b>Casos de uso:</b> Aplicaciones distribuidas, migración a microservicios, balanceo global de servicios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Traffic Director
+`
+},
+{
+pregunta_en:"88. What is Cloud Router in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"88. ¿Qué es Cloud Router en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd róu-ter",
+opciones:[
+    {en:"A fully managed router for dynamic route exchange with on-premises networks", es:"Un router completamente gestionado para intercambio dinámico de rutas con redes on-premises"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully managed router for dynamic route exchange with on-premises networks<br>
+Un router completamente gestionado para intercambio dinámico de rutas con redes on-premises<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Router permite anuncios dinámicos de rutas BGP entre VPC de GCP y redes on-premises, facilitando conectividad híbrida.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Soporte BGP, integración con Cloud VPN e Interconnect, actualizaciones automáticas de rutas.<br>
+- <b>Ventajas:</b> Conectividad fiable, escalable, simplificación de administración de red.<br>
+- <b>Casos de uso:</b> Extensión de red on-premises, entornos híbridos, alta disponibilidad.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Router
+`
+},
+{
+pregunta_en:"89. What is Network Intelligence Center in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"89. ¿Qué es Network Intelligence Center en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"nét-wérk in-tél-li-jens sén-ter",
+opciones:[
+    {en:"A network monitoring, verification and optimization platform", es:"Una plataforma de monitoreo, verificación y optimización de redes"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A network monitoring, verification and optimization platform<br>
+Una plataforma de monitoreo, verificación y optimización de redes<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Network Intelligence Center proporciona visibilidad completa de la topología de red, análisis de conectividad y recomendaciones de optimización.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Monitoreo de tráfico, simulaciones de conectividad, alertas de problemas.<br>
+- <b>Ventajas:</b> Mejora de rendimiento, prevención de interrupciones, visibilidad centralizada.<br>
+- <b>Casos de uso:</b> Optimización de rutas, troubleshooting de redes híbridas, análisis de latencia.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Network Intelligence Center
+`
+},
+{
+pregunta_en:"90. What is Cloud Peering in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"90. ¿Qué es Cloud Peering en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd pí-er-ing",
+opciones:[
+    {en:"A service to connect two VPC networks privately without public IPs", es:"Un servicio para conectar dos redes VPC de manera privada sin IPs públicas"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to connect two VPC networks privately without public IPs<br>
+Un servicio para conectar dos redes VPC de manera privada sin IPs públicas<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Peering permite la conectividad directa entre VPCs de diferentes proyectos o organizaciones de forma privada y segura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Interconexión de redes VPC, sin enrutamiento por internet, integración con IAM y VPC.<br>
+- <b>Ventajas:</b> Seguridad, baja latencia, costo reducido en tráfico.<br>
+- <b>Casos de uso:</b> Conexión de entornos multi-proyecto, colaboración entre organizaciones, entornos híbridos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Peering
+`
+}
+,
+
+{
+pregunta_en:"91. What is Cloud Armor in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"91. ¿Qué es Cloud Armor en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ár-mor",
+opciones:[
+    {en:"A service to protect applications from DDoS and web attacks", es:"Un servicio para proteger aplicaciones de ataques DDoS y ataques web"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to protect applications from DDoS and web attacks<br>
+Un servicio para proteger aplicaciones de ataques DDoS y ataques web<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud Armor permite aplicar políticas de seguridad a nivel de red y aplicación para proteger cargas de trabajo frente a amenazas externas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Integración con Load Balancer, reglas basadas en IP y geolocalización, mitigación de ataques DDoS.<br>
+- <b>Ventajas:</b> Protección escalable, mitigación en tiempo real, mejora de disponibilidad.<br>
+- <b>Casos de uso:</b> Seguridad de aplicaciones web, defensa frente a ataques volumétricos y de capa 7.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Armor
+`
+},
+{
+pregunta_en:"92. What is Network Service Tiers in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"92. ¿Qué es Network Service Tiers en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"nét-wérk sér-vis tiérs",
+opciones:[
+    {en:"A service to select network performance and pricing options", es:"Un servicio para seleccionar opciones de rendimiento de red y precios"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to select network performance and pricing options<br>
+Un servicio para seleccionar opciones de rendimiento de red y precios<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Network Service Tiers permite elegir entre la red global premium de GCP o la estándar regional, optimizando costo y latencia.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Selección por proyecto o subred, configuración en VM o Load Balancer.<br>
+- <b>Ventajas:</b> Flexibilidad en costos, rendimiento ajustable, control de latencia.<br>
+- <b>Casos de uso:</b> Aplicaciones globales, contenido crítico, balanceo de costos vs rendimiento.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Network Service Tiers
+`
+},
+{
+pregunta_en:"93. What is Cloud NAT IP Masquerading in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"93. ¿Qué es Cloud NAT IP Masquerading en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd nát ái-pí más-ker-éiding",
+opciones:[
+    {en:"A feature to hide private IP addresses behind NAT for outbound traffic", es:"Una característica para ocultar direcciones IP privadas detrás de NAT para tráfico saliente"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature to hide private IP addresses behind NAT for outbound traffic<br>
+Una característica para ocultar direcciones IP privadas detrás de NAT para tráfico saliente<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+IP Masquerading en Cloud NAT permite que las VMs privadas accedan a internet sin exponer sus IPs internas, garantizando seguridad.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Traducción de IP privada a IP pública, reglas configurables, soporte para múltiples subredes.<br>
+- <b>Ventajas:</b> Seguridad, simplicidad de gestión, compatibilidad con políticas de firewall.<br>
+- <b>Casos de uso:</b> Acceso seguro a actualizaciones, servicios externos y APIs.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud NAT IP Masquerading
+`
+},
+{
+pregunta_en:"94. What is Private Google Access in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"94. ¿Qué es Private Google Access en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"prái-vet gú-gol ák-ses",
+opciones:[
+    {en:"A feature allowing VMs with only private IPs to reach Google APIs and services", es:"Una característica que permite a VMs con solo IP privadas acceder a APIs y servicios de Google"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature allowing VMs with only private IPs to reach Google APIs and services<br>
+Una característica que permite a VMs con solo IP privadas acceder a APIs y servicios de Google<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Private Google Access permite que instancias privadas de VPC accedan a servicios de Google Cloud sin usar IP pública.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración a nivel de subred, acceso seguro a Cloud Storage, BigQuery y APIs internas.<br>
+- <b>Ventajas:</b> Seguridad, cumplimiento, comunicación interna sin exposición a internet.<br>
+- <b>Casos de uso:</b> Aplicaciones privadas, entornos sensibles, integraciones internas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Private Google Access
+`
+},
+{
+pregunta_en:"95. What is Cloud VPN HA in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"95. ¿Qué es Cloud VPN HA en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ví-pi-én éich-éy",
+opciones:[
+    {en:"A high-availability VPN setup for redundancy and failover", es:"Una configuración VPN de alta disponibilidad para redundancia y failover"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A high-availability VPN setup for redundancy and failover<br>
+Una configuración VPN de alta disponibilidad para redundancia y failover<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Cloud VPN HA permite mantener conectividad segura entre redes privadas y GCP incluso ante fallas de infraestructura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Dos túneles redundantes, failover automático, integración con Cloud Router.<br>
+- <b>Ventajas:</b> Alta disponibilidad, resiliencia, continuidad de negocio.<br>
+- <b>Casos de uso:</b> Entornos críticos, conexiones híbridas, recuperación ante desastres.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VPN HA
+`
+},
+{
+pregunta_en:"96. What is Cloud VPC Service Controls in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"96. ¿Qué es Cloud VPC Service Controls en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ví-pi-cí sér-vis kón-trols",
+opciones:[
+    {en:"A service to define security perimeters around GCP resources", es:"Un servicio para definir perímetros de seguridad alrededor de recursos de GCP"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to define security perimeters around GCP resources<br>
+Un servicio para definir perímetros de seguridad alrededor de recursos de GCP<br><br>
+
+<b>Modelo de Servicio:</b> SaaS (Software as a Service)<br><br>
+
+<b>Explicación:</b><br>
+VPC Service Controls permite crear zonas de seguridad para proteger datos críticos de accesos no autorizados dentro de la nube.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de perímetros, reglas de acceso, integración con IAM y Cloud Storage.<br>
+- <b>Ventajas:</b> Mayor protección de datos, cumplimiento normativo, reducción de riesgo de fuga.<br>
+- <b>Casos de uso:</b> Datos sensibles, entornos regulatorios, proyectos críticos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+VPC Service Controls
+`
+},
+{
+pregunta_en:"97. What is Cloud External HTTP(S) Load Balancer in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"97. ¿Qué es Cloud External HTTP(S) Load Balancer en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd éks-ter-nál ách-tí-pi-és lóad bá-lan-sing",
+opciones:[
+    {en:"A global load balancer for HTTP and HTTPS traffic", es:"Un balanceador de carga global para tráfico HTTP y HTTPS"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A global load balancer for HTTP and HTTPS traffic<br>
+Un balanceador de carga global para tráfico HTTP y HTTPS<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Permite distribuir tráfico web de manera global, con soporte para escalado automático y failover.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Distribución de tráfico a backends, reglas basadas en URL, SSL offloading.<br>
+- <b>Ventajas:</b> Escalabilidad global, alta disponibilidad, gestión centralizada.<br>
+- <b>Casos de uso:</b> Sitios web de alto tráfico, APIs globales, aplicaciones críticas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+External HTTP(S) Load Balancer
+`
+},
+{
+pregunta_en:"98. What is Cloud Internal TCP/UDP Load Balancer in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"98. ¿Qué es Cloud Internal TCP/UDP Load Balancer en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ín-ter-nál tí-sí-pí/ú-dí-pí lóad bá-lan-sing",
+opciones:[
+    {en:"A regional load balancer for internal TCP/UDP traffic", es:"Un balanceador de carga regional para tráfico TCP/UDP interno"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A regional load balancer for internal TCP/UDP traffic<br>
+Un balanceador de carga regional para tráfico TCP/UDP interno<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Permite balancear tráfico interno entre instancias dentro de la misma región, asegurando alta disponibilidad de aplicaciones internas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de backends internos, soporte TCP y UDP, integración con VPC.<br>
+- <b>Ventajas:</b> Escalabilidad interna, optimización de tráfico, redundancia regional.<br>
+- <b>Casos de uso:</b> Microservicios internos, bases de datos, aplicaciones corporativas.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Internal TCP/UDP Load Balancer
+`
+},
+{
+pregunta_en:"99. What is Cloud VPN Cloud Router Integration in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"99. ¿Qué es Cloud VPN Cloud Router Integration en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"klawd ví-pi-én klawd róu-ter ín-te-gréishon",
+opciones:[
+    {en:"Integration allowing dynamic routing between VPN and on-premises networks", es:"Integración que permite enrutamiento dinámico entre VPN y redes on-premises"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Integration allowing dynamic routing between VPN and on-premises networks<br>
+Integración que permite enrutamiento dinámico entre VPN y redes on-premises<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Permite que Cloud VPN y Cloud Router intercambien rutas automáticamente mediante BGP, facilitando conectividad híbrida confiable.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Configuración de túneles, anuncios BGP, integración con VPC.<br>
+- <b>Ventajas:</b> Enrutamiento dinámico, resiliencia, gestión simplificada.<br>
+- <b>Casos de uso:</b> Conectividad on-premises/GCP, entornos híbridos, failover automático.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud VPN + Cloud Router
+`
+},
+{
+pregunta_en:"100. What is Shared VPC in GCP? \"Networking & Hybrid Cloud\".",
+pregunta_es:"100. ¿Qué es Shared VPC en GCP? \"Networking & Hybrid Cloud\".",
+pronunciacion:"shérd ví-pí-cí",
+opciones:[
+    {en:"A feature to share a VPC across multiple projects for centralized network management", es:"Una característica para compartir una VPC entre múltiples proyectos para gestión centralizada de red"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature to share a VPC across multiple projects for centralized network management<br>
+Una característica para compartir una VPC entre múltiples proyectos para gestión centralizada de red<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service)<br><br>
+
+<b>Explicación:</b><br>
+Shared VPC permite que varias cuentas o proyectos utilicen la misma red VPC, manteniendo control centralizado sobre subredes, firewalls y rutas.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Proyectos host y de servicio, permisos IAM para acceso a subredes.<br>
+- <b>Ventajas:</b> Gestión centralizada, seguridad, coherencia de red.<br>
+- <b>Casos de uso:</b> Organizaciones con múltiples proyectos, entornos corporativos, control de red centralizado.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Shared VPC
+`
+}
+,
+
+{
+pregunta_en:"101. What is BigQuery in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"101. ¿Qué es BigQuery en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"bíg-ku-ri",
+opciones:[
+    {en:"A fully managed serverless data warehouse for analytics", es:"Un almacén de datos sin servidor completamente gestionado para análisis"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"},
+    {en:"A messaging service", es:"Un servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully managed serverless data warehouse for analytics<br>
+Un almacén de datos sin servidor completamente gestionado para análisis<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Storage<br><br>
+
+<b>Explicación:</b><br>
+BigQuery permite ejecutar consultas SQL a gran escala sobre datos estructurados y semiestructurados de manera rápida y escalable.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Almacena datos en columnas, ejecución masiva en paralelo (MPP), integración con Cloud Storage y Dataflow.<br>
+- <b>Ventajas:</b> Escalabilidad automática, serverless, pago por consulta, integración con herramientas BI.<br>
+- <b>Casos de uso:</b> Análisis de grandes volúmenes de datos, dashboards en tiempo real, Data Lakes para inteligencia artificial.<br><br>
+
+<b>Herramienta GCP:</b><br>
+BigQuery
+`
+},
+{
+pregunta_en:"102. What is Cloud Dataflow in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"102. ¿Qué es Cloud Dataflow en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd déi-tá-flou",
+opciones:[
+    {en:"A fully managed service for stream and batch data processing", es:"Un servicio completamente gestionado para procesamiento de datos en streaming y batch"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A fully managed service for stream and batch data processing<br>
+Un servicio completamente gestionado para procesamiento de datos en streaming y batch<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Storage<br><br>
+
+<b>Explicación:</b><br>
+Cloud Dataflow permite construir pipelines de datos, aplicando transformaciones y análisis sin preocuparse por la infraestructura subyacente.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Basado en Apache Beam, procesamiento unificado de streaming y batch, escalado automático.<br>
+- <b>Ventajas:</b> Serverless, integración con BigQuery, Cloud Storage y Pub/Sub.<br>
+- <b>Casos de uso:</b> ETL, análisis de logs en tiempo real, preprocesamiento de datos para ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Dataflow
+`
+},
+{
+pregunta_en:"103. What is Cloud Dataproc in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"103. ¿Qué es Cloud Dataproc en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd déi-tá-prok",
+opciones:[
+    {en:"A managed Spark and Hadoop service for batch processing", es:"Un servicio gestionado de Spark y Hadoop para procesamiento batch"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed Spark and Hadoop service for batch processing<br>
+Un servicio gestionado de Spark y Hadoop para procesamiento batch<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Storage<br><br>
+
+<b>Explicación:</b><br>
+Cloud Dataproc permite desplegar clústeres de Spark y Hadoop rápidamente para procesamiento de datos batch y entrenamiento de modelos ML.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Despliegue rápido de clústeres, integración con Cloud Storage y BigQuery, escalado automático.<br>
+- <b>Ventajas:</b> Gestión simplificada, pago por uso, compatibilidad con ecosistema Hadoop/Spark.<br>
+- <b>Casos de uso:</b> ETL, procesamiento de grandes datasets, entrenamiento de modelos ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Dataproc
+`
+},
+{
+pregunta_en:"104. What is Cloud Pub/Sub in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"104. ¿Qué es Cloud Pub/Sub en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd pab-sab",
+opciones:[
+    {en:"A messaging service for event-driven systems", es:"Un servicio de mensajería para sistemas orientados a eventos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A messaging service for event-driven systems<br>
+Un servicio de mensajería para sistemas orientados a eventos<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Networking<br><br>
+
+<b>Explicación:</b><br>
+Cloud Pub/Sub permite enviar y recibir mensajes entre aplicaciones de manera fiable y escalable, facilitando arquitecturas orientadas a eventos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Publicación de mensajes, suscripción por consumidores, entrega garantizada, escalado automático.<br>
+- <b>Ventajas:</b> Desacopla servicios, alta disponibilidad, integración con Dataflow y Cloud Functions.<br>
+- <b>Casos de uso:</b> Pipelines de datos, microservicios, notificaciones en tiempo real.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Pub/Sub
+`
+},
+{
+pregunta_en:"105. What is AI Platform in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"105. ¿Qué es AI Platform en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"ái plá-tform",
+opciones:[
+    {en:"A managed platform for building, training, and deploying ML models", es:"Una plataforma gestionada para crear, entrenar y desplegar modelos de ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed platform for building, training, and deploying ML models<br>
+Una plataforma gestionada para crear, entrenar y desplegar modelos de ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & AI<br><br>
+
+<b>Explicación:</b><br>
+AI Platform facilita la creación, entrenamiento y despliegue de modelos de machine learning con herramientas integradas para predicción online y batch.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entrenamiento distribuido, predicción online y batch, integración con TensorFlow y scikit-learn.<br>
+- <b>Ventajas:</b> Gestión completa del ciclo de ML, escalabilidad automática, despliegue simplificado.<br>
+- <b>Casos de uso:</b> Predicciones en tiempo real, análisis de datos, sistemas inteligentes.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Platform
+`
+}
+,
+
+{
+pregunta_en:"106. What is Cloud AI Vertex in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"106. ¿Qué es Cloud AI Vertex en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd ái vér-tex",
+opciones:[
+    {en:"A platform to build, deploy, and scale ML models with integrated AI services", es:"Una plataforma para crear, desplegar y escalar modelos de ML con servicios de AI integrados"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A platform to build, deploy, and scale ML models with integrated AI services<br>
+Una plataforma para crear, desplegar y escalar modelos de ML con servicios de AI integrados<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & AI<br><br>
+
+<b>Explicación:</b><br>
+Vertex AI unifica herramientas de ML para entrenar, evaluar, y desplegar modelos con integración de AutoML y predicciones custom.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Pipelines de ML, AutoML, predicción online y batch.<br>
+- <b>Ventajas:</b> Escalabilidad, integración con BigQuery y Cloud Storage, despliegue simplificado.<br>
+- <b>Casos de uso:</b> Modelos de clasificación, NLP, visión artificial.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Vertex AI
+`
+},
+{
+pregunta_en:"107. What is TensorFlow on GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"107. ¿Qué es TensorFlow en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"tén-sor-flou",
+opciones:[
+    {en:"An open-source ML library supported on GCP for training and inference", es:"Una librería de ML open-source soportada en GCP para entrenamiento e inferencia"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+An open-source ML library supported on GCP for training and inference<br>
+Una librería de ML open-source soportada en GCP para entrenamiento e inferencia<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & AI<br><br>
+
+<b>Explicación:</b><br>
+TensorFlow permite desarrollar modelos de machine learning en GCP con escalado automático y compatibilidad con AI Platform y Vertex AI.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> APIs para entrenamiento, predicción, integración con GPUs y TPUs.<br>
+- <b>Ventajas:</b> Flexibilidad, soporte para deep learning, escalabilidad masiva.<br>
+- <b>Casos de uso:</b> NLP, visión artificial, predicciones en tiempo real.<br><br>
+
+<b>Herramienta GCP:</b><br>
+TensorFlow
+`
+},
+{
+pregunta_en:"108. What is Cloud AutoML in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"108. ¿Qué es Cloud AutoML en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd ó-to-ém-el",
+opciones:[
+    {en:"A service to train custom ML models with minimal coding", es:"Un servicio para entrenar modelos ML personalizados con mínima codificación"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A service to train custom ML models with minimal coding<br>
+Un servicio para entrenar modelos ML personalizados con mínima codificación<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Cloud AutoML permite a usuarios crear modelos de ML sin necesidad de programación avanzada, ideal para clasificación de imágenes, texto y video.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Interfaz visual, datasets etiquetados, entrenamiento automático.<br>
+- <b>Ventajas:</b> Simplicidad, velocidad de implementación, integración con Vertex AI.<br>
+- <b>Casos de uso:</b> Clasificación de documentos, análisis de sentimiento, reconocimiento de imágenes.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud AutoML
+`
+},
+{
+pregunta_en:"109. What is Cloud Dataprep in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"109. ¿Qué es Cloud Dataprep en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd déi-tá-prép",
+opciones:[
+    {en:"An intelligent data preparation service for cleaning and transforming data", es:"Un servicio inteligente para limpiar y transformar datos"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+An intelligent data preparation service for cleaning and transforming data<br>
+Un servicio inteligente para limpiar y transformar datos<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Storage<br><br>
+
+<b>Explicación:</b><br>
+Cloud Dataprep permite explorar, limpiar y transformar grandes datasets de manera visual e inteligente, listo para análisis o ML.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Interfaz gráfica, transformaciones automáticas, integración con BigQuery y Cloud Storage.<br>
+- <b>Ventajas:</b> Ahorro de tiempo, facilidad de uso, preparación de datos sin código.<br>
+- <b>Casos de uso:</b> ETL, preprocesamiento de datos para ML, limpieza de datos de negocio.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Dataprep
+`
+},
+{
+pregunta_en:"110. What is Cloud Composer in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"110. ¿Qué es Cloud Composer en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd kóm-pó-ser",
+opciones:[
+    {en:"A managed workflow orchestration service built on Apache Airflow", es:"Un servicio gestionado de orquestación de flujos de trabajo basado en Apache Airflow"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed workflow orchestration service built on Apache Airflow<br>
+Un servicio gestionado de orquestación de flujos de trabajo basado en Apache Airflow<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & Workflow<br><br>
+
+<b>Explicación:</b><br>
+Cloud Composer permite automatizar pipelines de datos complejos y procesos ETL, integrando BigQuery, Dataflow y Storage.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> DAGs (Directed Acyclic Graphs), programación de tareas, escalado automático.<br>
+- <b>Ventajas:</b> Orquestación centralizada, integración completa, reducción de errores manuales.<br>
+- <b>Casos de uso:</b> ETL, pipelines de ML, procesos de integración de datos.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud Composer
+`
+}
+,
+
+{
+pregunta_en:"111. What is AI Explanations in Vertex AI? \"Big Data & Machine Learning\".",
+pregunta_es:"111. ¿Qué es AI Explanations en Vertex AI? \"Big Data & Machine Learning\".",
+pronunciacion:"ái éks-pléy-neishons vér-tex ái",
+opciones:[
+    {en:"A feature to understand predictions of ML models", es:"Una característica para entender las predicciones de los modelos ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature to understand predictions of ML models<br>
+Una característica para entender las predicciones de los modelos ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+AI Explanations permite interpretar cómo los modelos de Vertex AI generan sus predicciones, aumentando transparencia y confianza.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Asigna importancia a las características de entrada, genera reportes explicativos.<br>
+- <b>Ventajas:</b> Interpretabilidad, cumplimiento regulatorio, confianza en modelos ML.<br>
+- <b>Casos de uso:</b> Modelos de crédito, diagnóstico médico, detección de fraude.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Vertex AI – AI Explanations
+`
+},
+{
+pregunta_en:"112. What is AI Feature Store in Vertex AI? \"Big Data & Machine Learning\".",
+pregunta_es:"112. ¿Qué es AI Feature Store en Vertex AI? \"Big Data & Machine Learning\".",
+pronunciacion:"ái fí-chur stór vér-tex ái",
+opciones:[
+    {en:"A managed service to store, manage, and serve ML features", es:"Un servicio gestionado para almacenar, gestionar y servir características de ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service to store, manage, and serve ML features<br>
+Un servicio gestionado para almacenar, gestionar y servir características de ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI & Storage<br><br>
+
+<b>Explicación:</b><br>
+Feature Store centraliza el almacenamiento de variables usadas en entrenamiento y predicciones de modelos ML, evitando inconsistencias.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Almacenamiento de features, versión de datos, integración con Vertex AI y pipelines.<br>
+- <b>Ventajas:</b> Reutilización de features, consistencia, reducción de errores en predicciones.<br>
+- <b>Casos de uso:</b> Sistemas de recomendación, scoring de clientes, predicciones en tiempo real.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Vertex AI – Feature Store
+`
+},
+{
+pregunta_en:"113. What is BigQuery ML in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"113. ¿Qué es BigQuery ML en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"bíg-ku-ri éml",
+opciones:[
+    {en:"A feature to build and train ML models using SQL in BigQuery", es:"Una característica para crear y entrenar modelos ML usando SQL en BigQuery"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A feature to build and train ML models using SQL in BigQuery<br>
+Una característica para crear y entrenar modelos ML usando SQL en BigQuery<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – Compute & AI<br><br>
+
+<b>Explicación:</b><br>
+BigQuery ML permite a analistas y científicos de datos construir modelos de ML directamente dentro de BigQuery con sintaxis SQL familiar.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Modelos de regresión, clasificación y clustering, entrenamiento sobre tablas BigQuery.<br>
+- <b>Ventajas:</b> No requiere mover datos, integración con BI tools, serverless.<br>
+- <b>Casos de uso:</b> Predicciones de ventas, churn de clientes, segmentación de usuarios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+BigQuery ML
+`
+},
+{
+pregunta_en:"114. What is Deep Learning VM Images in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"114. ¿Qué son Deep Learning VM Images en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"díp lóu-ning ví-em áy-májes",
+opciones:[
+    {en:"Pre-configured virtual machine images with ML frameworks installed", es:"Imágenes de máquinas virtuales preconfiguradas con frameworks de ML instalados"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"},
+    {en:"A messaging service", es:"Un servicio de mensajería"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Pre-configured virtual machine images with ML frameworks installed<br>
+Imágenes de máquinas virtuales preconfiguradas con frameworks de ML instalados<br><br>
+
+<b>Modelo de Servicio:</b> IaaS (Infrastructure as a Service) – Compute<br><br>
+
+<b>Explicación:</b><br>
+Estas VM permiten a los usuarios iniciar rápidamente entornos de deep learning con TensorFlow, PyTorch y otros frameworks sin configuración manual.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Selección de imagen, GPU/TPU opcionales, acceso rápido a frameworks.<br>
+- <b>Ventajas:</b> Ahorro de tiempo, consistencia, optimización para entrenamiento ML.<br>
+- <b>Casos de uso:</b> Entrenamiento de modelos, pruebas de algoritmos, prototipado de ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Deep Learning VM Images
+`
+},
+{
+pregunta_en:"115. What is AI Notebooks in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"115. ¿Qué son AI Notebooks en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"ái nóu-buks",
+opciones:[
+    {en:"Managed Jupyter notebooks for ML experimentation", es:"Notebooks Jupyter gestionados para experimentación ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+Managed Jupyter notebooks for ML experimentation<br>
+Notebooks Jupyter gestionados para experimentación ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI & Compute<br><br>
+
+<b>Explicación:</b><br>
+AI Notebooks permite crear y gestionar notebooks Jupyter en GCP con entornos preconfigurados de ML y acceso a GPU/TPU.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entorno gestionado, integración con Vertex AI y BigQuery, escalado de recursos.<br>
+- <b>Ventajas:</b> Facilita experimentación, reduce configuración, colaboración en notebooks.<br>
+- <b>Casos de uso:</b> Prototipado de modelos, análisis de datos, experimentación ML.<br><br>
+
+<b>Herramienta GCP:</b><br>
+AI Notebooks
+`
+},
+{
+pregunta_en:"116. What is Cloud ML Engine in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"116. ¿Qué es Cloud ML Engine en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd ém-él én-dzhin",
+opciones:[
+    {en:"A managed service to train and deploy ML models at scale", es:"Un servicio gestionado para entrenar y desplegar modelos ML a escala"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service to train and deploy ML models at scale<br>
+Un servicio gestionado para entrenar y desplegar modelos ML a escala<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Cloud ML Engine (predecessor of Vertex AI) permite entrenamiento distribuido y despliegue de modelos ML sin preocuparse por infraestructura.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entrenamiento distribuido, predicción online/batch, integración con Cloud Storage y BigQuery.<br>
+- <b>Ventajas:</b> Escalabilidad, fácil despliegue, gestión completa del ciclo ML.<br>
+- <b>Casos de uso:</b> Predicciones, clasificación de imágenes, NLP.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Cloud ML Engine
+`
+},
+{
+pregunta_en:"117. What is Cloud Recommendation AI in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"117. ¿Qué es Cloud Recommendation AI en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd rék-o-men-déishon ái",
+opciones:[
+    {en:"A managed service for building recommendation systems", es:"Un servicio gestionado para construir sistemas de recomendación"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service for building recommendation systems<br>
+Un servicio gestionado para construir sistemas de recomendación<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Recommendation AI permite crear recomendaciones personalizadas en e-commerce y aplicaciones, con ML pre-entrenado y pipelines de entrenamiento.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Entrenamiento con datasets históricos, integración con BigQuery y Cloud Storage.<br>
+- <b>Ventajas:</b> Personalización rápida, escalabilidad, fácil integración.<br>
+- <b>Casos de uso:</b> Recomendaciones de productos, contenido personalizado, upselling.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Recommendation AI
+`
+},
+{
+pregunta_en:"118. What is Cloud Video AI in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"118. ¿Qué es Cloud Video AI en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd ví-di-ou ái",
+opciones:[
+    {en:"A managed service for analyzing video content with ML", es:"Un servicio gestionado para analizar contenido de video con ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service for analyzing video content with ML<br>
+Un servicio gestionado para analizar contenido de video con ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Video AI permite detectar objetos, transcribir audio y extraer metadata de videos usando modelos de ML preentrenados.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Análisis frame a frame, detección de etiquetas, reconocimiento facial y de escenas.<br>
+- <b>Ventajas:</b> Automatización de análisis de video, integración con pipelines de datos.<br>
+- <b>Casos de uso:</b> Moderación de contenido, búsqueda de video, analítica de medios.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Video AI
+`
+},
+{
+pregunta_en:"119. What is Cloud Vision AI in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"119. ¿Qué es Cloud Vision AI en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd ví-zhon ái",
+opciones:[
+    {en:"A managed service to analyze images using ML", es:"Un servicio gestionado para analizar imágenes usando ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service to analyze images using ML<br>
+Un servicio gestionado para analizar imágenes usando ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Vision AI permite extraer información de imágenes como etiquetas, texto (OCR), rostros y objetos usando modelos preentrenados.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Detección de objetos, OCR, clasificación de imágenes.<br>
+- <b>Ventajas:</b> Automatización de análisis de imágenes, escalable, integración con pipelines ML.<br>
+- <b>Casos de uso:</b> Reconocimiento de productos, moderación de contenido, análisis visual.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Vision AI
+`
+},
+{
+pregunta_en:"120. What is Cloud Natural Language AI in GCP? \"Big Data & Machine Learning\".",
+pregunta_es:"120. ¿Qué es Cloud Natural Language AI en GCP? \"Big Data & Machine Learning\".",
+pronunciacion:"klawd náchu-ral láng-gwídj ái",
+opciones:[
+    {en:"A managed service to analyze and understand text using ML", es:"Un servicio gestionado para analizar y comprender texto usando ML"},
+    {en:"A virtual machine service", es:"Un servicio de máquinas virtuales"},
+    {en:"A serverless compute platform", es:"Una plataforma de cómputo sin servidor"},
+    {en:"A container orchestration service", es:"Un servicio de orquestación de contenedores"}
+],
+correcta:0,
+explicacion:`
+<b>Respuesta Correcta:</b><br>
+A managed service to analyze and understand text using ML<br>
+Un servicio gestionado para analizar y comprender texto usando ML<br><br>
+
+<b>Modelo de Servicio:</b> PaaS (Platform as a Service) – AI<br><br>
+
+<b>Explicación:</b><br>
+Natural Language AI permite extraer insights de texto, como análisis de sentimiento, entidades y categorización de documentos.<br><br>
+
+<b>Aspectos clave:</b><br>
+- <b>Funcionamiento:</b> Procesamiento de texto, detección de entidades, análisis de sentimiento.<br>
+- <b>Ventajas:</b> Comprensión automatizada de texto, integración con pipelines de datos, escalabilidad.<br>
+- <b>Casos de uso:</b> Análisis de reseñas, categorización de documentos, chatbots inteligentes.<br><br>
+
+<b>Herramienta GCP:</b><br>
+Natural Language AI
+`
+}
+
+];
+
+let questions = JSON.parse(JSON.stringify(originalQuestions));
+let currentIndex = 0;
+let correctCount = 0;
+let incorrectCount = 0;
+let incorrectList = []; 
+let answeredQuestions = new Set(); // para bloquear opciones ya contestadas
+
+// Mostrar pregunta actual
+function showQuestion() {
+    const q = questions[currentIndex];
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = `<b>${q.pregunta_en}</b><br><i>${q.pregunta_es}</i><br><small>Pronunciación: ${q.pronunciacion}</small><div id="options"></div>`;
+    const optionsDiv = document.getElementById("options");
+    q.opciones.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `${opt.en} / ${opt.es}`;
+        btn.onclick = () => checkAnswer(i, btn, currentIndex);
+        if (answeredQuestions.has(currentIndex)) btn.disabled = true; // deshabilitar si ya contestada
+        optionsDiv.appendChild(btn);
+    });
+}
+
+// Verificar respuesta
+function checkAnswer(selectedIndex, btn, index) {
+    if (answeredQuestions.has(index)) {
+        alert("Ya has respondido esta pregunta. Presiona 'Reiniciar' para comenzar nuevamente.");
+        return;
+    }
+
+    const q = questions[index];
+    if (selectedIndex === q.correcta) {
+        correctCount++;
+        btn.classList.add("correct");
+    } else {
+        incorrectCount++;
+        btn.classList.add("incorrect");
+        if (!incorrectList.includes(q)) incorrectList.push(q);
+    }
+    answeredQuestions.add(index); // marcar como respondida
+    updateScore();
+
+    let expDiv = document.createElement("div");
+    expDiv.className = "explanation";
+    expDiv.innerHTML = q.explicacion;
+    btn.parentElement.appendChild(expDiv);
+
+    let buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => b.disabled = true);
+}
+
+// Actualizar contador y porcentajes
+function updateScore() {
+    const total = correctCount + incorrectCount;
+    const percentCorrect = total === 0 ? 0 : ((correctCount / total) * 100).toFixed(2);
+    const percentIncorrect = total === 0 ? 0 : ((incorrectCount / total) * 100).toFixed(2);
+
+    document.getElementById("correct").innerText = correctCount;
+    document.getElementById("incorrect").innerText = incorrectCount;
+    document.getElementById("percent-correct").innerText = percentCorrect + "%";
+    document.getElementById("percent-incorrect").innerText = percentIncorrect + "%";
+}
+
+// Botones navegación
+function nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        showQuestion();
+    } else {
+        alert("No hay más preguntas. Presiona 'Reiniciar' para comenzar nuevamente.");
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+    } else {
+        alert("Esta es la primera pregunta.");
+    }
+}
+
+// Reiniciar examen
+function restartQuiz() {
+    correctCount = 0;
+    incorrectCount = 0;
+    currentIndex = 0;
+    incorrectList = [];
+    answeredQuestions.clear();
+    showQuestion();
+    updateScore();
+    document.getElementById("incorrect-questions").style.display = "none";
+}
+
+// Mostrar preguntas incorrectas
+function showIncorrectQuestions() {
+    const div = document.getElementById("incorrect-questions");
+    if (incorrectList.length === 0) {
+        div.innerHTML = "<b>No hay preguntas incorrectas hasta ahora.</b>";
+    } else {
+        div.innerHTML = "<h3>Preguntas incorrectas:</h3>";
+        incorrectList.forEach((q) => {
+            div.innerHTML += `<div style="margin-bottom:15px;"><b>${q.pregunta_en}</b><br><i>${q.pregunta_es}</i><br>${q.explicacion}</div>`;
+        });
+    }
+    div.style.display = "block";
+    div.scrollIntoView({ behavior: "smooth" });
+}
+
+// Inicializar
+showQuestion();
+updateScore();
+</script>
+
+</body>
+</html>
